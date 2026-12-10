@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#05070d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="WORLD ROAMER · 世界漫游者 — 坐在房间里，出发去世界。沉浸式网页环球旅行。" />
+    <title>WORLD ROAMER · 世界漫游者</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #05070d; overflow: hidden; overscroll-behavior: none; }
+      #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+      #ui { position: fixed; inset: 0; pointer-events: none; }
+      #boot { position: fixed; inset: 0; display: grid; place-items: center; color: #e9e4d8; background: #05070d;
+        font: 300 11px/1 "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: .5em; transition: opacity 1.2s ease; z-index: 50; }
+      #boot i { display: block; width: 120px; height: 1px; margin: 18px auto 0; background: rgba(233,228,216,.18); position: relative; overflow: hidden; }
+      #boot i::after { content: ""; position: absolute; inset: 0; width: 40%; background: rgba(233,228,216,.8); animation: bootline 1.6s ease-in-out infinite; }
+      @keyframes bootline { 0% { transform: translateX(-100%);} 100% { transform: translateX(260%);} }
+      #boot.done { opacity: 0; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" tabindex="-1"></canvas>
+    <div id="ui"></div>
+    <div id="boot"><div>WORLD&nbsp;ROAMER<i></i></div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

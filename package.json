@@ -1,0 +1,29 @@
+{
+  "name": "world-roamer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "WORLD ROAMER · 世界漫游者 — 沉浸式网页环球旅行模拟器",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "server": "node server/index.mjs",
+    "start": "node server/index.mjs",
+    "assets": "node tools/build-assets.mjs",
+    "shot": "node tools/shot.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@fontsource/cormorant-garamond": "^5.2.0",
+    "@types/node": "^22.0.0",
+    "@types/three": "^0.187.0",
+    "sharp": "^0.34.0",
+    "three-globe": "^2.45.7",
+    "typescript": "^5.9.0",
+    "vite": "^8.0.0"
+  }
+}
