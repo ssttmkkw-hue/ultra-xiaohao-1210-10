@@ -202,6 +202,11 @@ export class Atmosphere {
     }
     zen.multiply(this.tuning.tint);
     hor.multiply(this.tuning.tint);
+    // the sky is a light source, not paint: lift its radiance by day so it sits correctly against sun-lit ground
+    const skyGain = 1 + 0.75 * clamp((e + 2) / 14);
+    zen.multiplyScalar(skyGain);
+    hor.multiplyScalar(skyGain);
+    glow.multiplyScalar(skyGain);
 
     // sun direction
     const el = e * DEG;
@@ -224,8 +229,8 @@ export class Atmosphere {
       this.lightColor.setRGB(0.42, 0.55, 0.9).multiplyScalar(0.55 * this.tuning.moon * (1 - oc * 0.7));
     }
 
-    u.uAmbientSky.value.copy(zen).lerp(hor, 0.45).multiplyScalar(amb * 1.15);
-    u.uAmbientGround.value.copy(hor).multiplyScalar(amb * 0.28);
+    u.uAmbientSky.value.copy(zen).lerp(hor, 0.45).multiplyScalar((amb * 1.15) / skyGain);
+    u.uAmbientGround.value.copy(hor).multiplyScalar((amb * 0.28) / skyGain);
     u.uFogColor.value.copy(hor).lerp(zen, 0.22);
     u.uFogDensity.value = this.tuning.fogDensity;
     u.uFogFalloff.value = this.tuning.fogFalloff;

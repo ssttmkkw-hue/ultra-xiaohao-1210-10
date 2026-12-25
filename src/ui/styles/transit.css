@@ -1,0 +1,62 @@
+/* ───────── transit / fly-over: letterbox cinema ───────── */
+#ui { --lb: max(46px, 8.6vh); }
+.transit { --t-fade: 700ms; }
+.lb { position: absolute; left: 0; right: 0; background: #000; transition: transform 1500ms var(--ease-io); display: flex; align-items: center; }
+.lb-top { top: 0; height: calc(var(--lb) + var(--sat)); padding: var(--sat) var(--pad-r) 0 var(--pad-l); transform: translateY(-101%); justify-content: space-between; }
+.lb-bot { bottom: 0; height: calc(var(--lb) + var(--sab)); padding: 0 calc(var(--pad-r) - 12px) var(--sab) var(--pad-l); transform: translateY(101%); justify-content: space-between; }
+.transit.is-on .lb { transform: none; }
+
+.tr-route { display: flex; align-items: baseline; gap: 18px; white-space: nowrap; min-width: 0; }
+.tr-route .kicker { color: var(--paper-3); font-size: 10px; }
+.tr-route-main { display: inline-flex; align-items: center; gap: 12px; font-family: var(--f-serif-zh); font-size: 14px; letter-spacing: 0.34em; color: var(--paper); }
+.tr-arrow svg.ic { width: 16px !important; height: 16px !important; opacity: 0.6; }
+.tr-codes { font-size: 12px; font-weight: 500; letter-spacing: 0.24em; color: var(--paper-3); }
+.tr-codes.zh { font-family: var(--f-sans); font-size: 11px; font-weight: 300; letter-spacing: 0.3em; }
+
+.tr-progress { position: absolute; left: var(--pad-l); right: var(--pad-r); top: 0; height: 1px; background: rgba(241, 237, 228, 0.16); opacity: 0; transition: opacity 900ms var(--ease); }
+.lb-bot.has-tl .tr-progress { opacity: 1; }
+.tr-fill { position: absolute; inset: 0; background: var(--paper); transform: scaleX(0); transform-origin: left; will-change: transform; }
+.tr-ticks i { position: absolute; top: -3px; width: 1px; height: 7px; background: rgba(241, 237, 228, 0.5); }
+.tr-now { display: flex; align-items: baseline; gap: 12px; font-size: 11px; letter-spacing: 0.34em; color: var(--paper-3); white-space: nowrap; min-width: 0; overflow: hidden; }
+.tr-now .latin { font-size: 12px; font-weight: 500; letter-spacing: 0.2em; color: var(--paper-2); }
+
+.tr-controls { display: flex; align-items: center; gap: 4px; opacity: 0; transform: translateY(4px); transition: opacity 600ms var(--ease), transform 600ms var(--ease); pointer-events: none; }
+.transit.awake .tr-controls, .transit.paused .tr-controls { opacity: 1; transform: none; }
+.transit.awake .tr-controls .tc, .transit.paused .tr-controls .tc { pointer-events: auto !important; }
+.tr-controls .tc { pointer-events: none !important; }
+.tc { display: inline-flex !important; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 12px !important; font-size: 11px; letter-spacing: 0.3em; color: var(--paper-2); white-space: nowrap; transition: color 300ms; }
+.tc svg.ic { width: 17px !important; height: 17px !important; }
+.tc.is-active { color: var(--paper); }
+.tc.is-active svg.ic { color: var(--accent); }
+@media (hover: hover) { .tc:hover { color: var(--paper); } }
+
+.tr-badge { opacity: 0.75; }
+
+/* chapter title card: lower-left third */
+.tr-card { position: absolute; left: calc(var(--pad-l) + 2.4vw); bottom: calc(var(--lb) + var(--sab) + 9vh); max-width: 70vw; opacity: 0; transition: opacity 1400ms var(--ease); text-shadow: var(--ts-strong); }
+.tr-card.is-on { opacity: 1; transition-duration: 1100ms; }
+.tr-card .kicker { color: var(--paper); opacity: 0.85; }
+.tr-of { opacity: 0.5; }
+.tr-card-title { margin-top: 10px !important; font-family: var(--f-serif-zh); font-weight: 400; font-size: clamp(26px, 3.4vw, 46px); line-height: 1.3; letter-spacing: 0.34em; color: #fff; }
+.tr-card.is-on .tr-card-title { animation: wr-chapter-in 2200ms var(--ease) both; }
+.tr-card-sub { margin-top: 8px !important; font-size: 13px; letter-spacing: 0.24em; color: var(--paper-2); }
+@keyframes wr-chapter-in { from { letter-spacing: 0.62em; opacity: 0; } to { letter-spacing: 0.34em; opacity: 1; } }
+
+@media (max-width: 760px) {
+  .tc span { display: none; }
+  .tc { padding: 0 !important; }
+  .tr-controls { gap: 0; }
+}
+@media (orientation: portrait) {
+  #ui { --lb: 52px; }
+  .tr-route { gap: 10px; }
+  .tr-route .kicker, .tr-codes { display: none; }
+  .tr-route-main { font-size: 13px; letter-spacing: 0.24em; gap: 8px; }
+  .tr-card { left: var(--pad-l); bottom: calc(var(--lb) + var(--sab) + 13vh); max-width: 86vw; }
+  .tr-now { max-width: 34vw; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #ui { --lb: 44px; }
+  .tr-card { bottom: calc(var(--lb) + var(--sab) + 22px); }
+  .tr-card-title { font-size: 24px; margin-top: 6px !important; }
+}

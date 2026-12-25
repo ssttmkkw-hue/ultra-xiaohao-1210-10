@@ -1,4 +1,200 @@
 import type { ActivityDef } from '../types';
 
-/** Things you can do / taste / buy. Filled in by the AI/content module. */
-export const ACTIVITIES: ActivityDef[] = [];
+/**
+ * Things you can do / taste / buy.
+ * `text` is story (what happens to you, second person). `fact` is real-world knowledge
+ * and is shown with the 「实」 mark — only statements we are confident about belong there.
+ * `item.icon` is a motif key for the journal's vector artwork.
+ */
+export const ACTIVITIES: ActivityDef[] = [
+  /* ───────────────────────────── 瑞士 ───────────────────────────── */
+  {
+    id: 'ch-lake-sunset',
+    destination: 'switzerland',
+    kind: 'rest',
+    label: '在栈桥上坐到日落',
+    text: '你在栈桥尽头坐下来，脚悬在水面上。湖水先是绿的，然后发灰，最后在太阳落到山脊后面的那几分钟里，变成一整块暗金色。船屋那边刷子刮木头的声音，一直没有停。',
+    until: 17.9,
+    fact: '布里恩茨湖长约14公里，最深处约260米，是瑞士最深的湖泊之一。',
+  },
+  {
+    id: 'ch-picnic',
+    destination: 'switzerland',
+    kind: 'rest',
+    label: '在长椅上野餐',
+    text: '你把面包掰开，夹上一片山上牧人做的硬奶酪。风从北壁那边下来，带着雪的味道。一头牛走到围栏边，很认真地看你吃完了整顿午饭。',
+    hours: 1,
+    fact: '标着 Alpkäse 的高山奶酪只在夏季制作，用的是牛群在高山牧场上吃草期间产的奶。',
+  },
+  {
+    id: 'ch-fondue',
+    destination: 'switzerland',
+    kind: 'food',
+    label: '来一锅芝士火锅',
+    text: '小锅端上来的时候还在冒泡。你用长叉挑起一块面包，在奶酪里画了个「8」字——马蒂亚斯说这样才不糊底。窗外的雪山慢慢暗下去，锅里的奶酪越来越稠。',
+    hours: 1.5,
+    item: {
+      name: '芝士火锅',
+      nameEn: 'Fondue',
+      desc: '两种奶酪加白葡萄酒化成一锅，用长叉挑着面包块去蘸。锅底那层焦壳留到了最后。',
+      icon: 'fondue',
+    },
+    fact: '芝士火锅原是瑞士西部山区的家常做法。1930年代，瑞士奶酪联盟为了扩大奶酪销量，把它推广成了全国性的「国菜」。',
+  },
+  {
+    id: 'ch-hot-chocolate',
+    destination: 'switzerland',
+    kind: 'food',
+    label: '热巧克力',
+    text: '杯子烫手，你用两只手捧着。奶油慢慢陷下去，在深色的表面拉出一圈白。第一口太烫，第二口刚好。壁炉里的木头响了一声。',
+    hours: 0.5,
+    item: {
+      name: '热巧克力',
+      nameEn: 'Heisse Schokolade',
+      desc: '整块巧克力在热牛奶里化开，上面堆着一勺没打太硬的奶油。',
+      icon: 'cocoa',
+    },
+    fact: '1875年，丹尼尔·彼得在瑞士沃韦做出了牛奶巧克力；1879年，鲁道夫·莲在伯尔尼发明了让巧克力口感细滑的「精炼」工艺。',
+  },
+  {
+    id: 'ch-cowbell',
+    destination: 'switzerland',
+    kind: 'souvenir',
+    label: '架子上的小牛铃',
+    text: '你挨个摇了一遍。有的清脆，有的发闷，最后选了声音有点哑的那一只——它最像刚才在湖边听到的、从山上传下来的那种。',
+    hours: 0.2,
+    item: {
+      name: '小牛铃',
+      nameEn: 'Treichel',
+      desc: '铁皮敲成的小铃，系着一段绣花皮带。声音有点哑，像隔着一座山传过来。',
+      icon: 'cowbell',
+    },
+    fact: '瑞士牛铃大致分两类：用铁皮锻打的 Treichel 声音低沉，铸造而成的 Glocke 声音清亮。',
+  },
+
+  /* ───────────────────────────── 京都 ───────────────────────────── */
+  {
+    id: 'kyo-dango',
+    destination: 'kyoto',
+    kind: 'food',
+    label: '买一串御手洗团子',
+    text: '团子在炭火上翻了两回，刷上琥珀色的酱汁，递到你手里。外面一层微微焦脆，里面是烫的、糯的，甜里带着酱油的咸。你站在店门口的屋檐下吃完了它，雨就在一步之外。',
+    hours: 0.3,
+    item: {
+      name: '御手洗团子',
+      nameEn: 'Mitarashi Dango',
+      desc: '炭火上烤出焦痕的糯米团子，淋着甜咸的酱油葛粉汁。',
+      icon: 'dango',
+    },
+    fact: '御手洗团子发源于京都下鸭神社门前，名字取自神社境内的御手洗池。传统上一串五颗，据说象征人的头与四肢。',
+  },
+  {
+    id: 'kyo-furin',
+    destination: 'kyoto',
+    kind: 'souvenir',
+    label: '挑一只玻璃风铃',
+    text: '一屋子的风铃，没有风，却有几只在轻轻地响——是进门的人带进来的气流。你挑了一只画着金鱼的。店主用旧报纸包了三层，说回去要挂在有风经过、但淋不到雨的地方。',
+    hours: 0.3,
+    item: {
+      name: '玻璃风铃',
+      nameEn: 'Fūrin',
+      desc: '手吹的玻璃罩，里面画着一尾红金鱼。垂着的短册还空着，没有写字。',
+      icon: 'furin',
+    },
+    fact: '风铃的前身是寺院屋檐四角悬挂的青铜「风铎」，用来驱邪。玻璃风铃到江户时代才出现。',
+  },
+  {
+    id: 'kyo-ema',
+    destination: 'kyoto',
+    kind: 'souvenir',
+    label: '写一块狐狸绘马',
+    text: '你在白色的狐狸脸上画了眼睛和胡须——画得不太像狐狸，倒有几分像你自己。翻过来写下一个愿望，挂上架子的时候，旁边几百只狐狸被风吹得轻轻相碰。',
+    hours: 0.4,
+    item: {
+      name: '狐狸绘马',
+      nameEn: 'Kitsune Ema',
+      desc: '三角形的白狐脸木牌，五官是自己画的。写了愿望的那一面朝里，留在了稻荷山的绘马架上——带不走，手账里记下了它的样子。',
+      icon: 'ema',
+    },
+    fact: '古时人们向神社奉纳活马以祈愿，后来改用画着马的木牌代替，「绘马」由此得名。伏见稻荷的绘马做成白狐的脸，表情由参拜者自己画上。',
+  },
+  {
+    id: 'kyo-matcha',
+    destination: 'kyoto',
+    kind: 'food',
+    label: '一碗薄茶与和果子',
+    text: '和果子先到，小小一枚，颜色像被雨打湿的叶子。你照着千鹤说的，先把它吃完，再双手捧起茶碗。茶是苦的，可刚才的甜还留在舌头上——两样东西在嘴里才算见了面。',
+    hours: 0.6,
+    item: {
+      name: '薄茶与和果子',
+      nameEn: 'Usucha & Wagashi',
+      desc: '一碗打出细沫的抹茶，配一枚按时节做成的生果子。',
+      icon: 'matcha',
+    },
+    fact: '抹茶有「薄茶」与「浓茶」之分：薄茶用茶筅打出细沫，浓茶则稠得近乎膏状。按茶席的习惯，和果子要在喝茶之前吃完。',
+  },
+  {
+    id: 'kyo-rain-rest',
+    destination: 'kyoto',
+    kind: 'rest',
+    label: '坐在缘侧听雨',
+    text: '你在缘侧的垫子上坐下，背后是屋里的暗，面前是庭院的亮。雨落在青苔上没有声音，落在石头上有一点，落在屋檐的导雨链上是一串。竹筒隔很久才响一下。你不知道坐了多久。',
+    hours: 1.5,
+    fact: '缘侧是日式房屋里夹在房间与庭院之间的一道窄廊，既算室内，也算室外。',
+  },
+
+  /* ───────────────────────────── 冰岛 ───────────────────────────── */
+  {
+    id: 'is-lamb-soup',
+    destination: 'iceland',
+    kind: 'food',
+    label: '路边小屋的羊肉汤',
+    text: '小屋的门一关，风声就只剩下一半。汤盛在厚陶碗里，羊肉炖得离了骨，芜菁和胡萝卜切得很大块。喝到一半你才发现，手指头终于又是自己的了。',
+    hours: 0.6,
+    item: {
+      name: '冰岛羊肉汤',
+      nameEn: 'Kjötsúpa',
+      desc: '带骨羊肉和芜菁甘蓝、胡萝卜、土豆一起炖的清汤，装在厚厚的陶碗里。',
+      icon: 'soup',
+    },
+    fact: 'Kjötsúpa 是冰岛的传统羊肉汤，用带骨羊肉与芜菁甘蓝、胡萝卜、土豆等根茎蔬菜同炖。冰岛的羊夏天在高地上自由放养，到秋天才被赶回来。',
+  },
+  {
+    id: 'is-skyr',
+    destination: 'iceland',
+    kind: 'food',
+    label: '背包里的 Skyr',
+    text: '你在离瀑布不远的草坡上坐下，撕开盖子。Skyr 很稠，微微发酸，勺子插进去能立住。水雾一阵一阵飘过来，吃到最后，最上面那层已经分不清是蓝莓还是瀑布了。',
+    hours: 0.3,
+    item: {
+      name: 'Skyr',
+      nameEn: 'Skyr',
+      desc: '稠得能立住勺子的冰岛发酵乳，微酸。这一盒是蓝莓味的。',
+      icon: 'skyr',
+    },
+    fact: 'Skyr 自一千多年前的定居时代起就是冰岛人的日常食物。它看起来像酸奶，严格说来却是一种用脱脂奶做的新鲜奶酪。',
+  },
+  {
+    id: 'is-aurora-wait',
+    destination: 'iceland',
+    kind: 'rest',
+    label: '裹紧外套，等极光',
+    text: '你把拉链拉到下巴，面朝北站着。起初只是天边一抹说不清是不是云的灰白；然后它动了——像有人在很高的地方慢慢抖开一匹绿色的绸子，一直铺到头顶。浮冰上映着同样的光。没有人说话。',
+    until: 23.5,
+    fact: '预报极光时常用 Kp 指数衡量地磁活动，范围从0到9，数值越高，极光越强，可见的纬度也越低。冰岛的观测季大致从8月底持续到次年4月中。',
+  },
+  {
+    id: 'is-cocoa',
+    destination: 'iceland',
+    kind: 'food',
+    label: '保温壶里的热可可',
+    text: '贡纳尔拧开保温壶，倒了满满一壶盖递给你。热气在零下的空气里直直地往上走。可可不太甜，有一点煮过头的味道，可你觉得这是今晚喝过最好的东西。',
+    hours: 0.2,
+    item: {
+      name: '壶盖里的热可可',
+      nameEn: 'Heitt kakó',
+      desc: '从向导的保温壶里倒出来的，不太甜。杯子就是不锈钢的壶盖，烫手。',
+      icon: 'cocoa',
+    },
+  },
+];

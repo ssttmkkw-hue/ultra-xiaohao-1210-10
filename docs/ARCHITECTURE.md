@@ -141,3 +141,41 @@ GLSL：`wrSky(rd)`、`wrSkyBase(rd)`、`wrFog(col, dist, rd)`、`wrHeightFog(col
 * 场景直达：`/?scene=<id>&p=<json>&t=<秒>&pause=1&q=low|medium|high`
 * 截图：`node tools/shot.mjs "scene=dev-sky&p={\"tod\":18.2}" shots/x.png [--w 1280 --h 720] [--mobile] [--landscape] [--seek 30] [--wait 1500] [--shots 3 --every 800] [--eval "js"] [--port 5173]`
   （无 `scene=` 时进入完整游戏流程；`window.__wr = { app, game, ready }`）
+
+## 8. 地形引擎（`src/gfx/terrain/terrain.ts`）
+
+自然景观（雪山、湖泊、峡谷、海岸、冰原）统一用地形引擎渲染：**烘焙的宏观地貌 + 程序化细节**。
+
+```ts
+import { Terrain, type TerrainProfile } from '@/gfx/terrain/terrain';
+
+const profile: TerrainProfile = {
+  name: 'my-valley',
+  waterLevel: 560,                 // 无水面则为 null
+  range: [0, 5000],                // 宏观高度范围（米），烘焙时会被钳制
+  fineSize: 16000, coarseSize: 72000,   // 精细/粗略高度图覆盖边长（米）。贴地场景可把 fineSize 设小（如 4000–6000 → 约 2–3 m/texel）
+  water: { shallow: 0x3fb3a6, deep: 0x0a3d4a, absorb: 0.05, waves: 0.35, foam: 0.25 },
+  // 可以很昂贵：只在 init 时烘焙一次。单位：米。
+  macro: `float wrMacroH(vec2 p){ ... return h; }`,
+  // 可选：高度图分辨率以下的细节（必须便宜）。平整地面（铁轨、道路、建筑地基）请在这里返回 0。
+  detail: `float wrDetailH(vec2 p, float minWave, float baseH, float slope){ ... }`,
+  // 材质：填 s.albedo / s.rough / s.spec / s.snow / s.emissive
+  surface: `void wrSurface(inout WrSurface s){ ... }`,
+  uniforms: { /* 自定义 uniform，macro/detail/surface 中声明后即可使用 */ },
+};
+const terrain = new Terrain(ctx.renderer, atmo, profile, { tier: ctx.quality.tier, center: [cx, cz], baseCell: 2 });
+scene.add(terrain.object);
+// 每帧：
+terrain.update(camera, ctx.post.bufferSize.h, dt);
+// CPU 查询（宏观高度，不含细节）：terrain.field.heightAt(x, z) / normalAt / maxAround；含水面：terrain.surfaceAt(x, z)
+// 精确高度（含细节，与渲染一致；一次性 GPU 往返，用于摆放物体）：terrain.queryHeights(renderer, [x0,z0,x1,z1,…])
+```
+
+* GLSL 可用工具：`noised(p)`（值+导数）、`snoise`、`sfbm`、`wrFbm / wrFbmE / wrFbmR / wrFbmD`、`wrErosion(p, slope, slopeStrength, branch, octaves)`（沿坡向的侵蚀沟壑，见 `profiles.ts` 的 ALPS 示例）、`wrOct(wave0, minWave)`、`wrHash22`；在 `detail`/`surface` 中还可用 `wrBaseH(p)`、`wrBaseGrad(p, e)`、`uWaterLevel`、`uTime`、`uCamPos`。
+* `WrSurface` 字段：`pos, n, nLo, h, slope(0 平…1 垂直), slopeLo, dist, mw` 输入；`albedo, rough, spec, snow, emissive` 输出。
+* 想要「指定构图」的地貌（U 形谷、一面巨大的北壁、马特洪式尖峰、瀑布悬崖、平整的轨道路基、湖岸村庄台地），直接在 `macro` 里用解析形状与噪声混合（`mix / smoothstep / 距离函数`），再叠加 `wrErosion`。
+* 相机远裁剪面建议 ≥ 60000，近裁剪面 ≥ 0.5；地形网格外半径 `terrain.radius`（默认约 37 km）。
+* 质量分级已内置（阴影步数、网格密度、高度图分辨率）。tier 0 高度图 1024²。
+* 开发预览：`/?scene=dev-terrain&p={"profile":"ALPS","cx":-23500,"cz":10000,"x":-21000,"z":9000,"alt":900,"yaw":1.9,"pitch":-0.12,"tod":17.4,"az":250,"fog":0.00011}`（`src/scenes/dev/terrainTest.ts` 是最小用法示例；WASD/QE 飞行）。
+* 在地形上放置的物体（树、房屋、栈桥）用普通 three 网格 / InstancedMesh，自己的材质里 `include SKY_GLSL` 并调用 `wrHeightFog`，这样与地形共享同一套空气透视。
+* 体积云：`src/gfx/clouds.ts`（见文件头注释）。

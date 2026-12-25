@@ -1,0 +1,58 @@
+/* ───────── companion chooser: three voices, set in type ───────── */
+.cmp { z-index: 55; }
+.cmp .veil { background: rgba(5, 7, 12, 0.74); }
+.cmp-body { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: calc(var(--pad-t) + 4vh) var(--pad-r) calc(var(--pad-b) + 8px) var(--pad-l); }
+.cmp-body::before, .cmp-body::after { content: ''; flex: 1 0 0; }
+.cmp-head { text-align: center; max-width: 560px; flex: none; }
+.cmp-title { margin-top: 14px !important; font-family: var(--f-serif-zh); font-size: clamp(26px, 3vw, 38px); letter-spacing: 0.5em; text-indent: 0.5em; line-height: 1.3; }
+.cmp-lead { margin-top: 14px !important; font-size: 14px; line-height: 1.9; letter-spacing: 0.1em; color: var(--paper-2); }
+.cmp-list { flex: none; width: min(1040px, 100%); margin-top: clamp(26px, 6vh, 60px) !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.cmp-list li + li { border-left: 1px solid var(--line-2); }
+.cmp-list li { opacity: 0; }
+.cmp.is-on .cmp-list li { animation: wr-rise 1200ms var(--ease) var(--d, 0ms) both; }
+.cmp-item { display: flex !important; flex-direction: column; width: 100%; height: 100%; padding: 26px clamp(18px, 2.6vw, 38px) 24px !important; text-align: left; transition: background 500ms var(--ease); }
+.cmp-no { font-style: italic; font-size: 17px; letter-spacing: 0.08em; color: var(--paper-3); }
+.cmp-name { margin-top: 10px; font-family: var(--f-serif-zh); font-size: 27px; line-height: 1.3; letter-spacing: 0.3em; color: var(--paper); }
+.cmp-sum { margin: 12px 0 16px; font-size: 14px; line-height: 1.85; letter-spacing: 0.06em; color: var(--paper-2); flex: 1 0 auto; }
+.cmp-words { display: grid; grid-template-columns: 5.4em 1fr; align-items: baseline; font-size: 13px; line-height: 1.9; letter-spacing: 0.08em; color: var(--paper-2); }
+.cmp-words + .cmp-words { margin-top: 4px !important; }
+.cmp-words-k { font-size: 11px; letter-spacing: 0.3em; color: var(--paper-3); white-space: nowrap; }
+.cmp-words-v { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.cmp-go { margin-top: 20px; display: inline-flex; align-items: center; gap: 12px; font-family: var(--f-serif); font-size: 14px; letter-spacing: 0.5em; color: var(--paper-3); transition: color 400ms; }
+.cmp-go i { display: block; width: 22px; height: 1px; background: currentColor; transition: width 600ms var(--ease); }
+@media (hover: hover) {
+  .cmp-item:hover { background: linear-gradient(to bottom, rgba(241, 237, 228, 0.045), transparent); }
+  .cmp-item:hover .cmp-go { color: var(--paper); }
+  .cmp-item:hover .cmp-go i { width: 48px; }
+}
+.cmp-item:active .cmp-go { color: var(--paper); }
+.cmp-foot { flex: none; margin-top: clamp(14px, 3vh, 30px); display: flex; gap: 34px; }
+.cmp-foot .faint { color: var(--paper-4); }
+
+@media (orientation: portrait), (max-width: 760px) {
+  .cmp-body { padding-top: calc(var(--pad-t) + 12px); }
+  .cmp-head { text-align: left; align-self: stretch; }
+  .cmp-title { text-indent: 0; font-size: 26px; margin-top: 8px !important; }
+  .cmp-lead { margin-top: 8px !important; }
+  .cmp-list { grid-auto-flow: row; grid-template-columns: 1fr; margin-top: 18px !important; }
+  .cmp-list li + li { border-left: 0; border-top: 1px solid var(--line-2); }
+  .cmp-item { padding: 16px 0 14px !important; display: grid !important; grid-template-columns: 34px 1fr; column-gap: 0; }
+  .cmp-item > * { grid-column: 2; }
+  .cmp-no { grid-column: 1; grid-row: 1; align-self: center; }
+  .cmp-name { margin-top: 0; font-size: 22px; grid-row: 1; }
+  .cmp-sum { margin: 6px 0 8px; }
+  .cmp-go { display: none; }
+  .cmp-foot { align-self: stretch; justify-content: space-between; margin-top: 8px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .cmp-body { padding-top: calc(var(--pad-t) - 6px); }
+  .cmp-head .kicker, .cmp-lead { display: none; }
+  .cmp-title { margin-top: 0 !important; font-size: 20px; }
+  .cmp-list { margin-top: 12px !important; grid-auto-flow: column; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  .cmp-list li + li { border-top: 0; border-left: 1px solid var(--line-2); }
+  .cmp-item { display: flex !important; padding: 12px 16px 10px !important; }
+  .cmp-name { margin-top: 2px; font-size: 20px; }
+  .cmp-sum { margin: 6px 0 8px; font-size: 13px; line-height: 1.65; }
+  .cmp-words { font-size: 12px; line-height: 1.7; }
+  .cmp-foot { margin-top: 2px; align-self: center; gap: 34px; }
+}

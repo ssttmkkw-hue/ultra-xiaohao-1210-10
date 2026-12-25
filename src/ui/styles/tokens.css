@@ -1,0 +1,48 @@
+/* WORLD ROAMER — design tokens. Print-like: ink, paper, hairlines, one accent. */
+#ui {
+  --ink: #0b0d10;
+  --night: #05070d;
+  --paper: #f1ede4;
+  --paper-2: rgba(241, 237, 228, 0.74);
+  --paper-3: rgba(241, 237, 228, 0.5);
+  --paper-4: rgba(241, 237, 228, 0.32);
+  --line: rgba(241, 237, 228, 0.22);
+  --line-2: rgba(241, 237, 228, 0.12);
+  --scrim: rgba(8, 10, 14, 0.55);
+  --scrim-deep: rgba(6, 8, 12, 0.78);
+  --accent: #d9c9a3;
+  --seal: #d4604a;
+
+  --f-latin: 'Cormorant Garamond', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
+  --f-serif: 'Cormorant Garamond', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
+  --f-serif-zh: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
+  --f-sans: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-io: cubic-bezier(0.6, 0, 0.2, 1);
+  --t-fade: 900ms;
+
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --pad: clamp(18px, 3vw, 44px);
+  --pad-l: calc(var(--pad) + var(--sal));
+  --pad-r: calc(var(--pad) + var(--sar));
+  --pad-t: calc(var(--pad) * 0.86 + var(--sat));
+  --pad-b: calc(var(--pad) * 0.86 + var(--sab));
+
+  /* legibility over any scenery without boxing the text */
+  --ts: 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.34), 0 0 22px rgba(0, 0, 0, 0.42);
+  --ts-strong: 0 0 1px rgba(0, 0, 0, 0.5), 0 1px 4px rgba(0, 0, 0, 0.5), 0 0 28px rgba(0, 0, 0, 0.6), 0 0 60px rgba(0, 0, 0, 0.35);
+
+  /* journal paper */
+  --j-paper: #efe8d9;
+  --j-paper-2: #e6ddcb;
+  --j-ink: #2b2721;
+  --j-ink-2: #6a6152;
+  --j-ink-3: #9a907e;
+  --j-line: rgba(43, 39, 33, 0.16);
+  --j-note: #3b4a66;
+  --j-seal: #b5432e;
+}

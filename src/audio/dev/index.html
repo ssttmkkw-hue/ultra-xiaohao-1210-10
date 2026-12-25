@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WORLD ROAMER · audio bench</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; background: #0b0d10; color: #f1ede4; font: 300 14px/1.6 "PingFang SC", "Helvetica Neue", sans-serif; }
+      main { max-width: 980px; margin: 0 auto; padding: 28px 20px 80px; }
+      h1 { font: italic 400 26px/1.2 "Cormorant Garamond", Georgia, serif; letter-spacing: .08em; margin: 0 0 4px; }
+      h2 { font-size: 11px; letter-spacing: .4em; font-weight: 400; opacity: .6; margin: 30px 0 10px; border-top: 1px solid rgba(241,237,228,.22); padding-top: 14px; }
+      p { opacity: .65; margin: 0 0 8px; }
+      .row { display: flex; flex-wrap: wrap; gap: 8px; }
+      button { background: none; color: inherit; border: 1px solid rgba(241,237,228,.22); padding: 8px 14px; font: inherit; letter-spacing: .06em; cursor: pointer; border-radius: 2px; min-height: 40px; }
+      button:hover { border-color: rgba(241,237,228,.6); }
+      button.on { background: #f1ede4; color: #0b0d10; }
+      label { display: inline-flex; align-items: center; gap: 8px; margin: 4px 18px 4px 0; font-size: 12px; opacity: .85; }
+      input[type=range] { width: 150px; accent-color: #f1ede4; }
+      #meter { height: 4px; background: rgba(241,237,228,.12); margin-top: 14px; position: relative; }
+      #meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #f1ede4; }
+      #stats { font: 12px/1.5 ui-monospace, Menlo, monospace; opacity: .6; margin-top: 8px; white-space: pre; }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -8,7 +8,7 @@ const placeholder: SceneFactory = () => import('./dev/placeholder');
  * Entries pointing at `placeholder` are not built yet.
  */
 export const SCENES: Record<string, SceneFactory> = {
-  globe: placeholder,
+  globe: () => import('./globe'),
   flight: placeholder,
   train: placeholder,
   flyover: placeholder,
@@ -18,7 +18,7 @@ export const SCENES: Record<string, SceneFactory> = {
   'place-ch-alp': placeholder,
   'place-ch-cafe': placeholder,
   'place-kyo-street': placeholder,
-  'place-kyo-torii': placeholder,
+  'place-kyo-torii': () => import('./places/kyoto/torii'),
   'place-kyo-tea': placeholder,
   'place-is-beach': placeholder,
   'place-is-falls': placeholder,
@@ -26,4 +26,5 @@ export const SCENES: Record<string, SceneFactory> = {
 
   placeholder,
   'dev-sky': () => import('./dev/skyTest'),
+  'dev-terrain': () => import('./dev/terrainTest'),
 };

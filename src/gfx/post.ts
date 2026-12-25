@@ -340,15 +340,19 @@ export class PostPipeline {
     if (clear) r.clear(true, true, false);
   }
 
-  /** Run bloom + final composite to the canvas. */
-  end() {
+  /**
+   * Run bloom + final composite to the canvas.
+   * @param source optional replacement for the scene colour (e.g. scene + volumetric clouds, see gfx/clouds)
+   */
+  end(source?: THREE.Texture) {
     const r = this.renderer;
     const look = this.look;
+    const sceneTex = source ?? this.sceneTarget.texture;
     let bloomTex: THREE.Texture = this.black;
 
     if (look.bloom > 0.001) {
       const bt = this.bloomTargets;
-      this.prefilter.uniforms.tMap.value = this.sceneTarget.texture;
+      this.prefilter.uniforms.tMap.value = sceneTex;
       this.prefilter.uniforms.uThreshold.value = look.bloomThreshold;
       this.prefilter.uniforms.uTexel.value.set(0.5 / bt[0].width, 0.5 / bt[0].height);
       this.prefilter.render(r, bt[0]);
@@ -371,7 +375,7 @@ export class PostPipeline {
     }
 
     const u = this.composite.uniforms;
-    u.tScene.value = this.sceneTarget.texture;
+    u.tScene.value = sceneTex;
     u.tBloom.value = bloomTex;
     u.uExposure.value = look.exposure;
     u.uBloom.value = look.bloom;
