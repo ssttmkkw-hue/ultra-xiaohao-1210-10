@@ -120,11 +120,11 @@ float densityAt(vec3 p, float lod, float far){
   float n = 0.5;
 #if DETAIL_OCTAVES > 0
   if (lod < 1.0){
-    n = snoise3(q);
+    n = abs(snoise3(q) * 2.0 - 1.0) * 1.5;
 #if DETAIL_OCTAVES > 1
-    n = n * 0.62 + snoise3(q * 2.9 + 7.3) * 0.38;
+    n = n * 0.66 + abs(snoise3(q * 2.7 + 7.3) * 2.0 - 1.0) * 0.51;
 #endif
-    n = mix(n, 0.5, lod);
+    n = mix(min(n, 1.0), 0.5, lod);
   }
 #endif
   // carve more at the top (wisps), less at the dense base
@@ -191,22 +191,37 @@ void main(){
     float sigma = uCloudShape.z;
     vec3 ambTop = uAmbientSky * 1.55 + uSkyHorizon * 0.18;
     vec3 ambBot = uAmbientGround * 1.3 + uAmbientSky * 0.38;
-    float prev = t0;
-    for (int i = 0; i < STEPS; i++){
-      float f = pow((float(i) + jit) / float(STEPS), ex);
-      float fn = pow((float(i) + 1.0) / float(STEPS), ex);
-      float t = t0 + len * f;
-      float tn = t0 + len * fn;
-      float ds = tn - prev; prev = tn;
+    // empty space is crossed in long strides; at the first contact the surface is found by
+    // bisection (clean silhouettes without banding), then the interior is sampled finely
+    float big = len / float(STEPS);
+    float fine = min(big, 0.16 / uCloudMisc.x);
+    float t = t0 + big * jit * 0.9;
+    float ds = big;
+    bool inside = false;
+    for (int i = 0; i < STEPS + STEPS / 2; i++){
+      if (t > t1) break;
       vec3 p = ro + rd * t;
-      float lod = clamp(ds * uCloudMisc.x * 0.9 - 0.4, 0.0, 1.0);
+      float lod = clamp(t * 0.0045 * uCloudMisc.x - 0.12, 0.0, 0.8);
       float far = smoothstep(14000.0, 34000.0, t);
       float dn = densityAt(p, lod, far);
-      if (dn <= 0.002) continue;
+      if (!inside){
+        if (dn <= 0.004){ t += big; big *= 1.018; continue; }
+        float lo = max(t - big, t0), hi = t;
+        for (int j = 0; j < 5; j++){
+          float m = 0.5 * (lo + hi);
+          if (densityAt(ro + rd * m, lod, far) > 0.004) hi = m; else lo = m;
+        }
+        t = hi; ds = max(fine, t * 0.0035); inside = true;
+        t += ds * (0.7 + 0.3 * jit);
+        p = ro + rd * t;
+        dn = densityAt(p, lod, far);
+      } else if (dn <= 0.002){
+        inside = false; t += ds; continue;
+      }
       float hN = clamp((altOf(p) - uSlab.x) * uSlab.z, 0.0, 1.0);
       // billow self-shadowing from a directional derivative toward the light
-      float dnL = densityAt(p + uLightDir * (0.17 / uCloudMisc.x), lod, far);
-      float diff = clamp((dn - dnL) * 1.5 + 0.12, 0.0, 1.0);
+      float dnL = densityAt(p + uLightDir * (0.13 / uCloudMisc.x), lod, far);
+      float diff = clamp((dn - dnL) * 1.35 + 0.22, 0.0, 1.0);
       // large-scale shadowing: march toward the light through the coarse shape
       float tau = 0.0;
 #if LIGHT_STEPS > 0
@@ -222,13 +237,14 @@ void main(){
 #endif
       tau *= sigma * 0.5;
       float sunT = exp(-tau) * 0.75 + exp(-tau * 0.22) * 0.25;
-      vec3 amb = mix(ambBot, ambTop, hN) * (0.42 + 0.58 * hN);
-      vec3 S = uLightColor * sunT * (0.16 + 0.84 * diff) * (0.45 + 0.55 * phase) * 1.15 + amb;
+      vec3 amb = mix(ambBot, ambTop, hN) * (0.30 + 0.55 * hN) * (0.55 + 0.75 * diff);
+      vec3 S = uLightColor * sunT * (0.06 + 0.94 * diff) * (0.42 + 0.5 * phase) * 0.8 + amb;
       float a = 1.0 - exp(-dn * sigma * ds);
       scat += T * a * S;
       tMean += T * a * t; wSum += T * a;
       T *= 1.0 - a;
-      if (T < 0.015){ T = 0.0; break; }
+      if (T < 0.02){ T = 0.0; break; }
+      t += ds; ds *= 1.3;
     }
   }
   scat *= uCloudMisc.z;
@@ -500,6 +516,16 @@ export class CloudLayer {
     gu.uWhiteout.value = this.whiteout;
     gu.uWTime.value = this.time;
     this.merge.render(r, this.full);
+    return this.full.texture;
+  }
+
+  /** Draw a camera-attached overlay (a cabin interior) on top of the merged image. Painter's order. */
+  overlay(scene: THREE.Scene, camera: THREE.Camera) {
+    const r = this.renderer, ac = r.autoClear;
+    r.autoClear = false;
+    r.setRenderTarget(this.full);
+    r.render(scene, camera);
+    r.autoClear = ac;
     return this.full.texture;
   }
 

@@ -95,7 +95,7 @@ export default class LakeScene extends PlaceBase {
     const solid = propMaterial(this.atmo, { grain: 0.7, gloss: 0.05 });
     const glow = propMaterial(this.atmo, { glow: true });
     const wood = propMaterial(this.atmo, { grain: 1.1, gloss: 0.12 });
-    const leaf = propMaterial(this.atmo, { translucent: 0.55, sway: 0.05 });
+    const leaf = propMaterial(this.atmo, { translucent: 0.55, sway: 0.05, side: THREE.DoubleSide });
     this.lamps = [solid, glow, wood, leaf];
     const add = (g: THREE.BufferGeometry, m: THREE.Material) => {
       const o = new THREE.Mesh(g, m);

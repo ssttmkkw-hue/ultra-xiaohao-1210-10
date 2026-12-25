@@ -104,48 +104,45 @@ export function propMaterial(atmo: Atmosphere, o: PropOptions = {}) {
   });
 }
 
-/** Layered spruce with drooping, ragged branch tiers. Height 1 (scale it). */
+/** Spruce built from individual drooping boughs in whorls. Height 1 (scale it). */
 export function coniferGeometry(seed: number, tiers = 9, seg = 13, slim = 1): THREE.BufferGeometry {
   const r = rng(seed);
   const pos: number[] = [], col: number[] = [], nor: number[] = [];
-  const dark = new THREE.Color(0x0a160c), mid = new THREE.Color(0x1f3a1c), tip = new THREE.Color(0x3d5a26);
-  const push = (p: THREE.Vector3, c: THREE.Color, n: THREE.Vector3) => {
-    pos.push(p.x, p.y, p.z);
-    col.push(c.r, c.g, c.b);
-    nor.push(n.x, n.y, n.z);
+  const deep = new THREE.Color(0x070f08), dark = new THREE.Color(0x132512), tip = new THREE.Color(0x375428);
+  const whorls = Math.round(tiers * 2.1), per = Math.max(5, Math.round(seg * 0.72));
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  const tri = (p: THREE.Vector3[], c: THREE.Color[], n: THREE.Vector3[]) => {
+    for (let i = 0; i < 3; i++) { pos.push(p[i].x, p[i].y, p[i].z); col.push(c[i].r, c[i].g, c[i].b); nor.push(n[i].x, n[i].y, n[i].z); }
   };
-  for (let t = 0; t < tiers; t++) {
-    const f = t / tiers;
-    const y0 = 0.08 + Math.pow(f, 0.92) * 0.86;
-    const rad = 0.215 * slim * Math.pow(1 - f, 0.82) + 0.012;
-    const h = (0.95 / tiers) * 2.15 * (1 - f * 0.35);
+  for (let w = 0; w < whorls; w++) {
+    const f = w / whorls;
+    const y = 0.10 + Math.pow(f, 0.95) * 0.86;
+    const rad = (0.205 * Math.pow(1 - f, 0.78) + 0.012) * slim;
+    const cnt = Math.max(4, Math.round(per * (1 - f * 0.45)));
     const a0 = r() * 6.28;
-    const rim: THREE.Vector3[] = [];
-    for (let i = 0; i < seg * 2; i++) {
-      const a = a0 + (i / (seg * 2)) * Math.PI * 2;
-      const out = i % 2 === 0;
-      const rr = rad * (out ? 0.82 + r() * 0.36 : 0.42 + r() * 0.14);
-      rim.push(new THREE.Vector3(Math.cos(a) * rr, y0 - (out ? 0.035 + r() * 0.03 : -0.006) * (1.1 - f), Math.sin(a) * rr));
-    }
-    const top = new THREE.Vector3(0, Math.min(1, y0 + h), 0);
-    const nt = new THREE.Vector3(0, 1, 0);
-    for (let i = 0; i < rim.length; i++) {
-      const a = rim[i], b = rim[(i + 1) % rim.length];
-      const na = new THREE.Vector3(a.x, rad * 0.75, a.z).normalize(), nb = new THREE.Vector3(b.x, rad * 0.75, b.z).normalize();
-      const ca = i % 2 === 0 ? tip : dark, cb = (i + 1) % 2 === 0 ? tip : dark;
-      push(top, mid, nt); push(b, cb, nb); push(a, ca, na);
-      // underside
-      const c = new THREE.Vector3(0, y0 + 0.012, 0);
-      const dn = new THREE.Vector3(0, -1, 0);
-      push(c, dark, dn); push(a, dark, dn); push(b, dark, dn);
+    for (let i = 0; i < cnt; i++) {
+      const a = a0 + ((i + (r() - 0.5) * 0.7) / cnt) * Math.PI * 2;
+      const L = rad * (0.72 + r() * 0.5), hw = L * (0.24 + r() * 0.12) + 0.004;
+      const dx = Math.cos(a), dz = Math.sin(a), droop = (0.30 + r() * 0.35) * (1.15 - f * 0.9);
+      const at = (k: number, side: number, lift: number) => V(dx * L * k - dz * side, y - L * droop * k * k + lift, dz * L * k + dx * side);
+      const root = at(0.02, 0, 0.012), mid = at(0.55, 0, 0.010), end = at(1, 0, 0);
+      const l1 = at(0.42, hw, -hw * 0.55), r1 = at(0.42, -hw, -hw * 0.55), l2 = at(0.74, hw * 0.72, -hw * 0.5), r2 = at(0.74, -hw * 0.72, -hw * 0.5);
+      const up = V(dx * 0.55, 0.8, dz * 0.55).normalize(), nl = V(dx * 0.5 - dz * 0.6, 0.55, dz * 0.5 + dx * 0.6).normalize(), nr = V(dx * 0.5 + dz * 0.6, 0.55, dz * 0.5 - dx * 0.6).normalize();
+      const t = tip.clone().multiplyScalar(0.75 + r() * 0.5), m = dark.clone().lerp(t, 0.45);
+      tri([root, mid, l1], [deep, m, dark], [up, up, nl]);
+      tri([root, r1, mid], [deep, dark, m], [up, nr, up]);
+      tri([mid, end, l2], [m, t, t], [up, up, nl]);
+      tri([mid, r2, end], [m, t, t], [up, nr, up]);
     }
   }
   const crown = new THREE.BufferGeometry();
   crown.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   crown.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   crown.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  // a dark core hides the gaps between whorls
+  const core = tint(new THREE.ConeGeometry(0.075 * slim, 0.86, 7, 1, true).translate(0, 0.53, 0), 0x070d07);
   const trunk = tint(new THREE.CylinderGeometry(0.004, 0.017, 0.7, 6, 1, true).translate(0, 0.33, 0), 0x2a1e16);
-  return merge([crown, trunk]);
+  return merge([crown, core, trunk]);
 }
 
 /** Rounded broadleaf: clumps of displaced spheres. Height 1. */

@@ -49,15 +49,15 @@ float wrMacroH(vec2 p){
   wall += 330.0 * bandN * smoothstep(420.0, 640.0, w + 420.0 * (snoise(p / 480.0 + 9.0) - 0.5));
   vec2 grad = n.yz * 0.6 + vec2(sign(p.x - cx) * 1.1, 0.0) * exp(-w / 2600.0);
   vec3 er = wrErosion(p / 1900.0, grad, 1.9, 2.4, 5);
-  wall += (er.x - 0.1) * mix(0.0, 520.0, smoothstep(60.0, 1700.0, w));
+  wall += (er.x - 0.1) * mix(0.0, 520.0, smoothstep(60.0, 1700.0, w)) * (1.0 - 0.6 * smoothstep(-7000.0, -10500.0, z));
   // ridged high ground
   float rid = wrFbmR(p / 5200.0 + 3.7, 6.0);
   wall += (rid - 0.45) * 1100.0 * smoothstep(900.0, 3600.0, w);
   // head of the valley: the great massif
   float hz = smoothstep(-7200.0, -13500.0, z);
   float mass = hz * (900.0 + 2500.0 * wrFbmR(p / 7600.0 + 1.9, 7.0)) * (0.7 + 0.5 * snoise(p / 5200.0 + 4.0));
-  vec3 er2 = wrErosion(p / 2500.0 + 7.0, n.yz, 2.6, 2.6, 5);
-  mass += hz * er2.x * 480.0;
+  vec3 er2 = wrErosion(p / 3400.0 + 7.0, n.yz, 1.6, 1.7, 4);
+  mass += hz * er2.x * 420.0;
   return max(land + max(wall, 0.0) + max(mass, 0.0), 430.0);
 }`,
   detail: /* glsl */ `
@@ -112,7 +112,7 @@ void wrSurface(inout WrSurface s){
 
   float snowLine = uSnowLine + (n0 - 0.5) * 420.0 + (n2 - 0.5) * 150.0;
   float snow = smoothstep(snowLine - 160.0, snowLine + 200.0, s.h + (n3 - 0.5) * 80.0);
-  snow *= 1.0 - smoothstep(0.42, 0.66, s.slope + (n4 - 0.5) * 0.08 - smoothstep(2600.0, 3600.0, s.h) * 0.10);
+  snow *= 1.0 - smoothstep(0.46, 0.72, s.slope + (n4 - 0.5) * 0.08 - smoothstep(2600.0, 3600.0, s.h) * 0.10);
   col = mix(col, vec3(0.84, 0.88, 0.94), snow);
   s.snow = snow;
   s.spec = snow * 0.25;
