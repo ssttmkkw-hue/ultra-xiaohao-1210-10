@@ -197,9 +197,13 @@ void main(){
     float fine = min(big, 0.16 / uCloudMisc.x);
     float t = t0 + big * jit * 0.9;
     float ds = big;
-    bool inside = false;
+    bool inside = false, last = false;
     for (int i = 0; i < STEPS + STEPS / 2; i++){
-      if (t > t1) break;
+      if (t > t1){
+        // always test the far end, or thin cloud in front of a mountainside comes and goes with the jitter
+        if (inside || last) break;
+        t = t1; last = true;
+      }
       vec3 p = ro + rd * t;
       float lod = clamp(t * 0.0045 * uCloudMisc.x - 0.12, 0.0, 0.8);
       float far = smoothstep(14000.0, 34000.0, t);
@@ -302,7 +306,7 @@ void main(){
     float zc = linDepth(texture(tDepth, uv).x);
     float bw = (o.x > 0.5 ? w.x : 1.0 - w.x) * (o.y > 0.5 ? w.y : 1.0 - w.y);
     float dw = 1.0 / (0.015 + abs(zc - z) / max(max(zc, z), 1.0));
-    float wk = (bw + 0.02) * dw;
+    float wk = (bw + 0.12) * dw;
     acc += texture(tCloud, uv) * wk; ws += wk;
   }
   acc /= ws;

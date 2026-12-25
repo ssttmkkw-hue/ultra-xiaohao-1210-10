@@ -400,8 +400,8 @@ export default class LagoonScene extends PlaceBase {
     // empty folding chair at the waterline
     place(
       merge([
-        tint(new THREE.BoxGeometry(0.46, 0.025, 0.42).translate(0, 0.42, 0), 0xb9a07a),
-        tint(new THREE.BoxGeometry(0.46, 0.42, 0.025).rotateX(0.22).translate(0, 0.68, 0.25), 0xb9a07a),
+        tint(new THREE.BoxGeometry(0.46, 0.025, 0.42).translate(0, 0.42, 0), 0x8c7d64),
+        tint(new THREE.BoxGeometry(0.46, 0.42, 0.025).rotateX(0.22).translate(0, 0.68, 0.25), 0x8c7d64),
         limb([0.22, 0.95, 0.3], [0.22, 0, -0.2], 0.012, 0.012, 0x8d979c, 5), limb([-0.22, 0.95, 0.3], [-0.22, 0, -0.2], 0.012, 0.012, 0x8d979c, 5),
         limb([0.22, 0.42, -0.2], [0.22, 0, 0.24], 0.012, 0.012, 0x8d979c, 5), limb([-0.22, 0.42, -0.2], [-0.22, 0, 0.24], 0.012, 0.012, 0x8d979c, 5),
       ]),

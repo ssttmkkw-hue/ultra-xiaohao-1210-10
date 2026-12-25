@@ -329,6 +329,8 @@ export class GameController extends Emitter<ControllerEvents> implements Directo
         const sceneId = TRANSPORT_SCENE[leg];
         if (!sceneId || !this.app.scenes.has(sceneId)) continue;
         this.notify({ type: 'transit', mode: leg, phase: 'start', to: destId });
+        // a second leg starts where the first one landed
+        if (i > 0) this.emit('transit:start', { mode: leg, from: destId, to: destId, toNode: dest.arrivalNode });
         await this.playTransport(sceneId, {
           from,
           to: { id: dest.id, name: dest.name, nameEn: dest.nameEn, country: dest.country, lat: dest.lat, lon: dest.lon, airport: dest.airport },

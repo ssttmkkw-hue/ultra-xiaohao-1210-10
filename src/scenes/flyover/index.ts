@@ -28,9 +28,9 @@ interface Shot {
 
 const SHOTS: Shot[] = [
   {
-    title: '云海之上', subtitle: '第一缕光，落在四千米的山尖', seconds: 17, profile: VALLEY, center: [0, -10500],
-    path: [[0, 900, 3560, -3600], [0.4, 100, 3300, -6200], [0.75, -900, 3180, -8600], [1, -1500, 2950, -10400]],
-    sun: [5, 10, 112], fog: 0.00005, clouds: { base: 1500, top: 2650, coverage: 0.86, density: 0.02, scale: 5200, detail: 700, erosion: 0.5, cirrus: 0.45, shadow: 0.3 }, exposure: 0.62, pitch: -0.13,
+    title: '云海之上', subtitle: '第一缕光，落在最高的那排山尖', seconds: 17, profile: VALLEY, center: [-700, -1500],
+    path: [[0, -300, 2650, 8200], [0.4, -650, 2480, 5600], [0.75, -850, 2360, 3000], [1, -900, 2300, 900]],
+    sun: [6, 11, 118], fog: 0.00006, clouds: { base: 1150, top: 1980, coverage: 0.88, density: 0.02, scale: 4200, detail: 430, erosion: 0.72, cirrus: 0.45, shadow: 0.3 }, exposure: 0.62, pitch: -0.06,
   },
   {
     title: '沿着湖谷俯冲', subtitle: '冰川退去之后，留下一整条蓝绿色的湖', seconds: 17, profile: VALLEY, center: [-700, -1500],

@@ -88,7 +88,7 @@ export function openJournal(ui: UI, section?: string) {
     });
     const dots = World.destinations.map((d) => `<circle cx="${X(d.lon)}" cy="${Y(d.lat)}" r="${s.visited[d.id] ? 4.5 : 2.6}" class="${s.visited[d.id] ? 'on' : ''}"/>`).join('');
     const box = h('div.jr-map', { 'aria-label': '走过的路线' });
-    box.append(h('div.jr-map-img', { style: `background-image:url("${import.meta.env.BASE_URL}assets/earth/lo/day.webp")` }), svgEl(`<svg viewBox="0 0 1000 333.3" aria-hidden="true"><g class="arcs">${arcs}</g><circle class="home" cx="${X(s.home.lon)}" cy="${Y(s.home.lat)}" r="3.4"/><g class="dots">${dots}</g></svg>`));
+    box.append(h('div.jr-map-img', { style: `background-image:url("${import.meta.env.BASE_URL}assets/journal-map.webp")` }), svgEl(`<svg viewBox="0 0 1000 333.3" aria-hidden="true"><g class="arcs">${arcs}</g><circle class="home" cx="${X(s.home.lon)}" cy="${Y(s.home.lat)}" r="3.4"/><g class="dots">${dots}</g></svg>`));
     return box;
   };
   const passport = () => {

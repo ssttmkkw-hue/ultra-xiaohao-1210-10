@@ -31,7 +31,8 @@ page.on('pageerror', (e) => errors.push(e.message));
 
 let passed = 0;
 const failed = [];
-const check = (name, ok, extra = '') => { ok ? passed++ : failed.push(name); console.log(`${ok ? '  ok ' : ' FAIL'}  ${name}${extra ? `  (${extra})` : ''}`); };
+const began = Date.now();
+const check = (name, ok, extra = '') => { ok ? passed++ : failed.push(name); console.log(`${String(Math.round((Date.now() - began) / 1000)).padStart(4)}s ${ok ? '  ok ' : ' FAIL'}  ${name}${extra ? `  (${extra})` : ''}`); };
 const wait = (ms) => page.waitForTimeout(ms);
 const shot = async (n) => dir && page.screenshot({ path: `${dir}/${tag}-${n}.png` });
 const state = (fn) => page.evaluate(`(${fn})(window.__wr.game.store.state, window.__wr.game)`);
@@ -125,13 +126,13 @@ try {
   await click('.title .cta'); await mode('place', 40000);
   check('"continue" returns to the lake', await state((s) => s.location.node === 'ch-lake'));
 
-  await page.evaluate(() => window.__wr.game.travelTo('iceland', 'flight')); await ride();
+  await page.evaluate(() => { void window.__wr.game.travelTo('iceland', 'flight'); }); await ride();
   check('second country reached', await state((s) => s.location.dest === 'iceland' && s.stamps.length === 2));
   await wait(5000); await shot('iceland');
   }
   if (part === '4') { await open(); await seedAt('iceland'); await click('.title .cta'); await mode('place'); await wait(1000); }
   if (part === 'all' || part === '4') {
-  await page.evaluate(() => window.__wr.game.travelTo('kyoto', 'flight')); await ride();
+  await page.evaluate(() => { void window.__wr.game.travelTo('kyoto', 'flight'); }); await ride();
   check('third country reached', await state((s) => s.location.dest === 'kyoto' && s.stamps.length >= 2));
   await wait(5000); await shot('kyoto');
   const mem = await page.evaluate(() => window.__wr.app.renderer.info.memory);

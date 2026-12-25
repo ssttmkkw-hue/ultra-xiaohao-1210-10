@@ -38,7 +38,7 @@
 .jr-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 28px 26px; padding: 6px; }
 
 .jr-map { position: relative; aspect-ratio: 3 / 1; overflow: hidden; }
-.jr-map-img { position: absolute; inset: 0; background-size: 100% 150%; background-position: 0 20%; filter: grayscale(1) invert(1) contrast(1.5) brightness(1.18) sepia(0.4); mix-blend-mode: multiply; opacity: 0.5; -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); }
+.jr-map-img { position: absolute; inset: 0; background-size: 100% 100%; -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent); }
 .jr-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .jr-map .arcs path { fill: none; stroke: var(--j-seal); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .jr-map .dots circle { fill: var(--j-paper); stroke: var(--j-ink-2); stroke-width: 1.2; }
@@ -81,7 +81,7 @@
   .jr-day > h3 small { display: inline; margin-left: 0.9em; }
   .jr-entry { grid-column: 1; }
   .jr-map { margin: 0 -20px; aspect-ratio: 2.1 / 1; }
-  .jr-map-img { background-size: 143% 150%; background-position: 60% 20%; }
+  .jr-map-img { background-size: 143% 100%; background-position: 60% 0; }
   .jr-map svg { width: 143%; left: -25.8%; }
   .jr-stamps { gap: 6px; }
   .jr-photos { grid-template-columns: 1fr 1fr; gap: 18px 14px; padding: 2px; }

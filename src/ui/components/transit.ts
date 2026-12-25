@@ -79,6 +79,9 @@ export function mountTransit(ui: UI) {
     let a = '', b = '', codes = '';
     if (mode === 'flyover') {
       a = '飞越世界';
+    } else if (from === to && World.dest(to)) {
+      a = World.dest(to)!.airport.name;
+      b = World.node(toNode)?.name ?? '';
     } else if (from === 'home' || World.dest(from)) {
       const fd = World.dest(from);
       const td = World.dest(to);

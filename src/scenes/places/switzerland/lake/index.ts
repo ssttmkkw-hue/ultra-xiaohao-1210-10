@@ -326,18 +326,22 @@ export default class LakeScene extends PlaceBase {
     return mesh;
   }
 
+  private wet = 0;
+
   protected onWeather(w: Weather, immediate: boolean) {
     this.atmo.setOvercast(w === 'rain' ? 0.88 : w === 'cloudy' ? 0.55 : 0, immediate);
     this.atmo.setFog(w === 'rain' ? 0.00034 : w === 'cloudy' ? 0.00017 : 0.00009, immediate);
     this.tCover = w === 'rain' ? 0.95 : w === 'cloudy' ? 0.72 : 0.36;
     this.rain.intensity = w === 'rain' ? 0.8 : 0;
+    this.wet = w === 'rain' ? 1 : w === 'cloudy' ? 0.5 : 0;
     if (immediate) this.clouds.uCsCover.value = this.tCover;
+    this.onTime(0, immediate);
   }
 
   protected onTime(_h: number, immediate: boolean) {
     const n = this.night;
     const low = clamp(1 - this.atmo.elevation / 16) * (1 - n);
-    this.ctx.post.setLook({ exposure: lerp(0.62, 1.35, n) + low * 0.16, bloom: 0.2 + 0.14 * n, bloomThreshold: lerp(1.35, 0.9, n), contrast: 1.07, saturation: 1.07, vignette: 0.32, grain: 0.028, temperature: 0.02 + low * 0.06 }, immediate);
+    this.ctx.post.setLook({ exposure: lerp(0.62, 1.35 + this.wet * 1.1, n) + low * (0.16 + this.wet * 0.45), bloom: 0.2 + 0.14 * n, bloomThreshold: lerp(1.35, 0.9, n), contrast: 1.07, saturation: 1.07, vignette: 0.32, grain: 0.028, temperature: 0.02 + low * 0.06 }, immediate);
   }
 
   protected tick(dt: number, time: number) {
