@@ -22,6 +22,8 @@ export interface PropOptions {
   /** glows with the night (windows, lamps); colour from vertex colours */
   glow?: boolean;
   side?: THREE.Side;
+  /** fraction of direct sun that reaches the prop (under a canopy) */
+  sun?: number;
 }
 
 export function propMaterial(atmo: Atmosphere, o: PropOptions = {}) {
@@ -35,6 +37,7 @@ export function propMaterial(atmo: Atmosphere, o: PropOptions = {}) {
       uSway: { value: o.sway ?? 0 },
       uGrain: { value: o.grain ?? 0 },
       uTrans: { value: o.translucent ?? 0 },
+      uSunK: { value: o.sun ?? 1 },
       uLamp: { value: 0 },
       /** motion smear (m) along uSmearDir for things racing past a window */
       uSmear: { value: 0 },
@@ -66,13 +69,14 @@ export function propMaterial(atmo: Atmosphere, o: PropOptions = {}) {
     fragmentShader: /* glsl */ `
       ${SKY_GLSL}
       uniform sampler2D uNoiseS;
-      uniform float uGloss, uGrain, uTrans, uLamp;
+      uniform float uGloss, uGrain, uTrans, uLamp, uSunK;
       varying vec3 vWorld, vN, vC, vLocal;
       void main(){
         vec3 rd = vWorld - cameraPosition; float dist = length(rd); rd /= dist;
         vec3 n = normalize(vN); if (dot(n, rd) > 0.0 && uTrans < 0.5) n = -n;
         vec3 L = uSunDir.y > -0.06 ? uSunDir : uMoonDir;
         vec3 lc = uSunDir.y > -0.06 ? uSunColor : vec3(0.42, 0.55, 0.9) * 0.55 * uMoon * uNight;
+        lc *= uSunK;
         vec3 alb = vC;
         if (uGrain > 0.0){
           vec2 q = abs(n.y) > 0.5 ? vLocal.xz : (abs(n.x) > abs(n.z) ? vLocal.zy : vLocal.xy);

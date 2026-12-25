@@ -9,6 +9,7 @@ import { ToriiLight } from './light';
 import { createGates } from './gates';
 import { createPath, createTerrain, groundHeight } from './ground';
 import { createForest } from './forest';
+import { createProps, type ToriiProps } from './props';
 import { Rays } from './rays';
 
 /**
@@ -28,6 +29,7 @@ export default class ToriiScene extends PlaceBase {
   private light!: ToriiLight;
   private stopsS: number[] = [];
   private rays!: Rays;
+  private props!: ToriiProps;
   // eased weather state
   private fogK = 1;
   private rainK = 0;
@@ -65,6 +67,11 @@ export default class ToriiScene extends PlaceBase {
     const trailFrom = L.pos(63.9, 1.9, 0, new THREE.Vector3(), true);
     (light.uniforms.uSpot.value as THREE.Vector4).set(shrine.x, shrine.y + 0.5, shrine.z, 1.25);
     const forest = createForest(L, light, tier, { vistaPos: lookout, vistaDir, shrine, trailFrom, keepOut: [] });
+    this.props = createProps(L, this.atmo, shrine);
+    this.scene.add(this.props.group);
+    const sp = this.props.spots;
+    for (const id of ['gates', 'fox', 'student', 'ema', 'dango'] as const) this.addHotspot(id, sp[id]);
+    this.addHotspot('shrine', sp.shrine, { hidden: true });
     this.scene.add(forest.group);
 
     this.rays = new Rays(this.ctx.post, light, tier);
@@ -152,6 +159,7 @@ export default class ToriiScene extends PlaceBase {
     this.light.update(dt, shaft);
     u.uWet.value = this.rainK;
     u.uLamp.value = Math.max(this.night, this.rainK * 0.45);
+    this.props.update(u.uLamp.value);
     u.uForestAmb.value = 0.5 + this.night * 0.35;
     u.uCanopyOpen.value = 0.02 - this.fogK * 0.02;
     this.rays.gain = 0.09 * (0.6 + 0.6 * this.fogK) * (1 - this.rainK * 0.5);
