@@ -1,4 +1,5 @@
 import { App } from '@/core/app';
+import { hostUse } from '@/core/host';
 import { SCENES } from '@/scenes/registry';
 
 async function boot() {
@@ -34,6 +35,7 @@ async function boot() {
     return;
   }
 
+  void hostUse('downloads');
   const { startGame } = await import('@/game/flow');
   await startGame(app);
   bootEl.classList.add('done');

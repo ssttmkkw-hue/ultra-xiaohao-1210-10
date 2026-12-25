@@ -137,7 +137,8 @@ export default class Train implements GameScene {
     const snowy = green.map((g) => {
       const c = g.clone(), n = c.attributes.normal, col = c.attributes.color as THREE.BufferAttribute;
       for (let i = 0; i < col.count; i++) {
-        const k = smoothstep(0.35, 0.8, n.getY(i)) * 0.9;
+        // snow lies on the outer boughs; needles stay dark toward the trunk and underneath
+        const k = 0.12 + smoothstep(0.5, 0.8, n.getY(i)) * smoothstep(0.012, 0.05, col.getY(i)) * 0.66;
         if (k > 0) col.setXYZ(i, lerp(col.getX(i), 0.78, k), lerp(col.getY(i), 0.83, k), lerp(col.getZ(i), 0.9, k));
       }
       return c;
@@ -151,16 +152,16 @@ export default class Train implements GameScene {
       const kind = leg === LEGS.snow ? 0 : leg === LEGS.forest ? 1 : 2;
       // trees on the valley side, denser further down so the view keeps opening and closing
       const lists: Parameters<typeof instanced>[2][] = [[], [], []];
-      const count = [[300, 550, 850], [750, 1300, 2000], [220, 420, 650]][kind][tier];
+      const count = [[300, 550, 850], [750, 1300, 2000], [130, 240, 360]][kind][tier];
       for (let i = 0, k = 0; i < count * 5 && k < count; i++) {
         const s = r() * (LEG_LEN + 480);
         t.at(s, v);
-        const d = (kind === 2 ? 27 : 10) + Math.pow(r(), kind === 1 ? 1.5 : 1.2) * (kind === 2 ? 30 : 300);
+        const d = [30, 17, 27][kind] + Math.pow(r(), kind === 1 ? 1.5 : 1.2) * (kind === 2 ? 30 : 300);
         const x = v.x - d, z = v.z + (r() - 0.5) * 6;
         const y = h(x, z);
         const open = Math.sin(s * 0.011 + li * 2) + Math.sin(s * 0.027) * 0.5;
         const top = v.y - y + 2.2;
-        let hgt = (kind === 0 ? 5 : 11) + r() * (kind === 0 ? 7 : 14);
+        let hgt = (kind === 0 ? 5 : 11) + r() * (kind === 0 ? 7 : kind === 1 ? 14 : 8);
         if (kind === 2 && (x < shoreX(z) + 5 || open < 0.35)) continue;
         if (kind === 0 && (y > 2350 || r() < 0.4)) continue;
         // in the clearings keep the crowns below the sill
@@ -202,7 +203,7 @@ export default class Train implements GameScene {
         for (let i = 0; i < 15; i++) {
           const s = [330, 356, 392, 430, 455, 700, 742, 1010, 1040, 1066, 1098, 1130, 1160, 1330, 1380][i];
           t.at(s, v);
-          place(chalet(60 + (i % 6)), v.x - 26 - r() * 14, v.z, Math.PI / 2 + (r() - 0.5) * 0.7);
+          place(chalet(60 + (i % 6)), v.x - 26 - r() * 14, v.z, -Math.PI / 2 + (r() - 0.5) * 0.7);
         }
         t.at(1084, v);
         place(church(19), v.x - 44, v.z, -Math.PI / 2 + 0.3);

@@ -139,7 +139,7 @@ GLSL：`wrSky(rd)`、`wrSkyBase(rd)`、`wrFog(col, dist, rd)`、`wrHeightFog(col
 ## 7. 开发工具
 
 * 场景直达：`/?scene=<id>&p=<json>&t=<秒>&pause=1&q=low|medium|high`
-* 截图：`node tools/shot.mjs "scene=dev-sky&p={\"tod\":18.2}" shots/x.png [--w 1280 --h 720] [--mobile] [--landscape] [--seek 30] [--wait 1500] [--shots 3 --every 800] [--eval "js"] [--port 5173]`
+* 截图：`node tools/shot.mjs "scene=place-ch-lake&p={\"tod\":18.2}" shots/x.png [--w 1280 --h 720] [--mobile] [--landscape] [--seek 30] [--wait 1500] [--shots 3 --every 800] [--eval "js"] [--port 5173]`
   （无 `scene=` 时进入完整游戏流程；`window.__wr = { app, game, ready }`）
 
 ## 8. 地形引擎（`src/gfx/terrain/terrain.ts`）
@@ -176,6 +176,6 @@ terrain.update(camera, ctx.post.bufferSize.h, dt);
 * 想要「指定构图」的地貌（U 形谷、一面巨大的北壁、马特洪式尖峰、瀑布悬崖、平整的轨道路基、湖岸村庄台地），直接在 `macro` 里用解析形状与噪声混合（`mix / smoothstep / 距离函数`），再叠加 `wrErosion`。
 * 相机远裁剪面建议 ≥ 60000，近裁剪面 ≥ 0.5；地形网格外半径 `terrain.radius`（默认约 37 km）。
 * 质量分级已内置（阴影步数、网格密度、高度图分辨率）。tier 0 高度图 1024²。
-* 开发预览：`/?scene=dev-terrain&p={"profile":"ALPS","cx":-23500,"cz":10000,"x":-21000,"z":9000,"alt":900,"yaw":1.9,"pitch":-0.12,"tod":17.4,"az":250,"fog":0.00011}`（`src/scenes/dev/terrainTest.ts` 是最小用法示例；WASD/QE 飞行）。
+* 用法示例：`src/scenes/flyover/index.ts`。
 * 在地形上放置的物体（树、房屋、栈桥）用普通 three 网格 / InstancedMesh，自己的材质里 `include SKY_GLSL` 并调用 `wrHeightFog`，这样与地形共享同一套空气透视。
 * 体积云：`src/gfx/clouds.ts`（见文件头注释）。

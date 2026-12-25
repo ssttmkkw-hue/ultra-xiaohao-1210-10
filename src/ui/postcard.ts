@@ -1,3 +1,4 @@
+import { hosted, hostUse, type HostDownloads } from '@/core/host';
 import type { PhotoMeta } from '@/game/types';
 import { World } from '@/game/world';
 import { stampInk, stampMarkup } from './journal/stamps';
@@ -79,7 +80,18 @@ export async function blobToCanvas(b: Blob): Promise<HTMLCanvasElement> {
 }
 
 /** System share sheet on phones when available, otherwise a file download. */
-export async function saveFile(blob: Blob, name: string, touch: boolean): Promise<'shared' | 'saved' | 'cancelled'> {
+export async function saveFile(blob: Blob, name: string, touch: boolean): Promise<'shared' | 'saved' | 'cancelled' | 'unavailable'> {
+  if (hosted()) {
+    // a sandboxed preview blocks ordinary downloads; its host may offer them instead
+    const d = await hostUse<HostDownloads>('downloads');
+    if (!d) return 'unavailable';
+    try {
+      await d.save({ filename: name, data: blob });
+      return 'saved';
+    } catch {
+      return 'cancelled';
+    }
+  }
   const file = new File([blob], name, { type: blob.type });
   if (touch && navigator.canShare?.({ files: [file] })) {
     try {
@@ -98,3 +110,5 @@ export async function saveFile(blob: Blob, name: string, touch: boolean): Promis
   setTimeout(() => URL.revokeObjectURL(a.href), 20000);
   return 'saved';
 }
+
+export const NO_DOWNLOAD = '这个页面不允许下载，可以长按或右键图片保存';

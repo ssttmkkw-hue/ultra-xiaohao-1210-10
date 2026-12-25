@@ -56,6 +56,8 @@
 
 /* ───────── hotspot markers ───────── */
 .hs-layer { position: absolute; inset: 0; overflow: hidden; }
+.hs-layer { transition: opacity 600ms var(--ease); }
+:has(> .dlg.talking) .hs-layer { opacity: 0.12; }
 .hs { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; visibility: hidden; transition: opacity 700ms var(--ease), visibility 0s linear 700ms; will-change: transform; }
 .hs.on { opacity: 1; visibility: visible; transition-delay: 0s; }
 .hs.done { opacity: 0.5; }

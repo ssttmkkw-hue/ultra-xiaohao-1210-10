@@ -1,6 +1,6 @@
 import type { OverlayHandle, UI } from '../context';
 import { clear, h, setOn } from '../dom';
-import { makePostcard, saveFile, toBlob } from '../postcard';
+import { makePostcard, NO_DOWNLOAD, saveFile, toBlob } from '../postcard';
 import { isWeChat } from '../util';
 import { cta, iconButton, link } from '../widgets';
 import '../styles/photo.css';
@@ -89,7 +89,7 @@ export function takePhoto(ui: UI) {
             await render();
             await keep();
             const r2 = await saveFile(await toBlob(card), `world-roamer-${Date.now().toString(36)}.jpg`, ui.touch);
-            if (r2 !== 'cancelled') ui.toast(r2 === 'shared' ? '已寄出' : '明信片已导出', 'state');
+            if (r2 !== 'cancelled') ui.toast(r2 === 'unavailable' ? NO_DOWNLOAD : r2 === 'shared' ? '已寄出' : '明信片已导出', 'state');
           }, { icon: 'download' }),
           link('重拍', () => { done(); el.classList.remove('proofing'); handle.close = close; busy = false; }, { icon: 'back' }),
         ),

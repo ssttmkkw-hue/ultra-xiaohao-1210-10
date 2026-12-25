@@ -7,6 +7,7 @@ import { NPC_EXTRA } from './mock/npcExtras';
 import { fresh, recall, respond, type MockContext } from './mock/respond';
 import { clockText, WEATHER_WORD } from './mock/text';
 import { sanitizeTurnShape, type Action, type RawTurn, type Rejected, type TurnOption, type TurnRequest, type TurnSource } from './protocol';
+import { HostedAdapter } from './hosted';
 import { RemoteAdapter } from './remote';
 import { buildRequest } from './request';
 import { Rng } from './rng';
@@ -27,7 +28,9 @@ export class Director extends Emitter<DialogueEvents> implements Dialogue {
   /** refused actions, newest last (debugging and tests) */
   readonly rejected: Rejected[] = [];
 
-  private remote: RemoteAdapter;
+  private remote = new RemoteAdapter();
+  private hosted = new HostedAdapter();
+  private model: RemoteAdapter | HostedAdapter = this.remote;
   private rng = new Rng();
   private mock: MockContext;
   private options = new Map<string, TurnOption>();
@@ -45,9 +48,20 @@ export class Director extends Emitter<DialogueEvents> implements Dialogue {
 
   constructor(private deps: DialogueDeps) {
     super();
-    this.remote = new RemoteAdapter();
     this.mock = { store: deps.store, rng: this.rng, used: new Set() };
-    void this.remote.status().then((s) => this.setStatus(s.live ? 'live' : 'mock', s.provider));
+    void this.connect();
+  }
+
+  /** our own server first, then whatever the hosting page offers; otherwise stay simulated */
+  private async connect() {
+    this.fails = 0;
+    for (const m of [this.remote, this.hosted]) {
+      const s = await m.status();
+      if (!s.live) continue;
+      this.model = m;
+      return this.setStatus('live', s.provider);
+    }
+    this.setStatus('mock', 'none');
   }
 
   private setStatus(mode: 'mock' | 'live', provider: string) {
@@ -141,7 +155,7 @@ export class Director extends Emitter<DialogueEvents> implements Dialogue {
     let source: TurnSource = 'mock';
     if (this.status.mode === 'live') {
       try {
-        turn = await this.remote.turn(req);
+        turn = await this.model.turn(req);
         if (!sanitizeTurnShape(turn).turn.lines.length) throw new Error('empty turn');
         source = 'model';
         this.fails = 0;
@@ -150,7 +164,7 @@ export class Director extends Emitter<DialogueEvents> implements Dialogue {
         turn = undefined;
         if (++this.fails >= 2) {
           this.setStatus('mock', 'none');
-          this.later(60, () => void this.remote.status().then((s) => { this.fails = 0; this.setStatus(s.live ? 'live' : 'mock', s.provider); }));
+          this.later(60, () => void this.connect());
         }
       }
     }

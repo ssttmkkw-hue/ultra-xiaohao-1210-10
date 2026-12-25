@@ -3,7 +3,7 @@ import { World } from '@/game/world';
 import type { OverlayHandle, UI } from '../context';
 import { clear, h, setOn, svgEl } from '../dom';
 import { motifIcon } from '../icons';
-import { blobToCanvas, contextName, makePostcard, saveFile, toBlob } from '../postcard';
+import { blobToCanvas, contextName, makePostcard, NO_DOWNLOAD, saveFile, toBlob } from '../postcard';
 import { cnNum, fmtDate, fmtKm, haversineKm, isWeChat, todWord, WEATHER_WORD } from '../util';
 import { iconButton, link, seal } from '../widgets';
 import { stampEl, stampInk, tilt } from './stamps';
@@ -118,7 +118,7 @@ export function openJournal(ui: UI, section?: string) {
       h('div.jr-view-in', null, h('img', { src: url, alt: p.caption || contextName(p) }),
         h('p', { text: isWeChat() ? '长按图片可以保存或转发' : `${contextName(p)}，${todWord(p.tod)}，${WEATHER_WORD[p.weather]}` }),
         h('div.jr-view-links', null,
-          link('导出明信片', () => void saveFile(out, `world-roamer-${p.id}.jpg`, ui.touch), { icon: 'download' }),
+          link('导出明信片', () => void saveFile(out, `world-roamer-${p.id}.jpg`, ui.touch).then((r) => r === 'unavailable' && ui.toast(NO_DOWNLOAD)), { icon: 'download' }),
           link('删除', async () => {
             if (!(await ui.confirm({ title: '删掉这张照片？', yes: '删掉', no: '留着' }))) return;
             await store.deletePhoto(p.id);

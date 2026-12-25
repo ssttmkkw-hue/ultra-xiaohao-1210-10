@@ -4,7 +4,7 @@
  *   node tools/shot.mjs "<query string>" out.png [--w 1280] [--h 720] [--wait 1500] [--mobile] [--port 5173]
  *                       [--seek 12.5] [--eval "js"] [--shots 3 --every 1000] [--full-ui]
  * Example:
- *   node tools/shot.mjs "scene=dev-sky&p={\"tod\":18.5}" shots/sky.png
+ *   node tools/shot.mjs "scene=place-ch-lake&p={\"tod\":18.5}" shots/sky.png
  * The page must expose window.__wr.ready (dev harness or game flow).
  */
 import { createRequire } from 'node:module';
@@ -33,7 +33,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const context = await browser.newContext(
   flag('mobile')
     ? { ...devices['iPhone 13'], ...(flag('landscape') ? { viewport: { width: 844, height: 390 } } : {}) }
-    : { viewport: { width: W, height: H }, deviceScaleFactor: 1 },
+    : { viewport: { width: W, height: H }, deviceScaleFactor: +opt('dpr', 1) },
 );
 const page = await context.newPage();
 const errors = [];

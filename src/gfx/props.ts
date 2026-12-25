@@ -109,7 +109,7 @@ export function coniferGeometry(seed: number, tiers = 9, seg = 13, slim = 1): TH
   const r = rng(seed);
   const pos: number[] = [], col: number[] = [], nor: number[] = [];
   const deep = new THREE.Color(0x070f08), dark = new THREE.Color(0x132512), tip = new THREE.Color(0x375428);
-  const whorls = Math.round(tiers * 2.1), per = Math.max(5, Math.round(seg * 0.72));
+  const whorls = Math.round(tiers * 2.4), per = Math.max(6, Math.round(seg * 0.8)), twigs = tiers > 8 ? 6 : 4;
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const tri = (p: THREE.Vector3[], c: THREE.Color[], n: THREE.Vector3[]) => {
     for (let i = 0; i < 3; i++) { pos.push(p[i].x, p[i].y, p[i].z); col.push(c[i].r, c[i].g, c[i].b); nor.push(n[i].x, n[i].y, n[i].z); }
@@ -125,14 +125,16 @@ export function coniferGeometry(seed: number, tiers = 9, seg = 13, slim = 1): TH
       const L = rad * (0.72 + r() * 0.5), hw = L * (0.24 + r() * 0.12) + 0.004;
       const dx = Math.cos(a), dz = Math.sin(a), droop = (0.30 + r() * 0.35) * (1.15 - f * 0.9);
       const at = (k: number, side: number, lift: number) => V(dx * L * k - dz * side, y - L * droop * k * k + lift, dz * L * k + dx * side);
-      const root = at(0.02, 0, 0.012), mid = at(0.55, 0, 0.010), end = at(1, 0, 0);
-      const l1 = at(0.42, hw, -hw * 0.55), r1 = at(0.42, -hw, -hw * 0.55), l2 = at(0.74, hw * 0.72, -hw * 0.5), r2 = at(0.74, -hw * 0.72, -hw * 0.5);
-      const up = V(dx * 0.55, 0.8, dz * 0.55).normalize(), nl = V(dx * 0.5 - dz * 0.6, 0.55, dz * 0.5 + dx * 0.6).normalize(), nr = V(dx * 0.5 + dz * 0.6, 0.55, dz * 0.5 - dx * 0.6).normalize();
-      const t = tip.clone().multiplyScalar(0.75 + r() * 0.5), m = dark.clone().lerp(t, 0.45);
-      tri([root, mid, l1], [deep, m, dark], [up, up, nl]);
-      tri([root, r1, mid], [deep, dark, m], [up, nr, up]);
-      tri([mid, end, l2], [m, t, t], [up, up, nl]);
-      tri([mid, r2, end], [m, t, t], [up, nr, up]);
+      const up = V(dx * 0.55, 0.8, dz * 0.55).normalize();
+      const t = tip.clone().multiplyScalar(0.7 + r() * 0.45), m = dark.clone().lerp(t, 0.4);
+      // a drooping spray of slim twigs: reads as needles, not as a leaf
+      const w0 = 0.004 + hw * 0.17;
+      tri([at(0.02, w0, 0.01), at(0.02, -w0, 0.01), at(1, 0, 0)], [deep, deep, t], [up, up, up]);
+      for (let j = 0; j < twigs; j++) {
+        const s = j % 2 ? -1 : 1, k = 0.16 + (0.62 * j) / twigs, reach = hw * (1.5 - k * 0.75) * (0.85 + r() * 0.35);
+        const n = V(dx * 0.5 - s * dz * 0.5, 0.62, dz * 0.5 + s * dx * 0.5).normalize();
+        tri([at(k - 0.07, 0, 0.012), at(k + 0.15, 0, 0.012), at(Math.min(1.02, k + 0.3), s * reach, -reach * 0.5)], [m, m, t], [up, up, n]);
+      }
     }
   }
   const crown = new THREE.BufferGeometry();
@@ -140,7 +142,7 @@ export function coniferGeometry(seed: number, tiers = 9, seg = 13, slim = 1): TH
   crown.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   crown.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   // a dark core hides the gaps between whorls
-  const core = tint(new THREE.ConeGeometry(0.075 * slim, 0.86, 7, 1, true).translate(0, 0.53, 0), 0x070d07);
+  const core = tint(new THREE.ConeGeometry(0.06 * slim, 0.84, 9, 1, true).translate(0, 0.52, 0), 0x0d170c);
   const trunk = tint(new THREE.CylinderGeometry(0.004, 0.017, 0.7, 6, 1, true).translate(0, 0.33, 0), 0x2a1e16);
   return merge([crown, core, trunk]);
 }
@@ -228,6 +230,10 @@ export function chalet(seed: number): Building {
     win((s * W) / 2 + s * 0.09, base + 1.35, z, (s * Math.PI) / 2, 0.75, 0.95);
     if (z !== D * 0.12) win((s * W) / 2 + s * 0.01, 1.4, z, (s * Math.PI) / 2, 0.8, 0.95);
   }
+  // back gable
+  for (const x of [-W * 0.28, W * 0.28]) win(x, base + 1.35, D / 2 + 0.09, 0), win(x, 1.4, D / 2 + 0.01, 0, 0.8, 0.95);
+  win(0, eave + rise * 0.3, D / 2 + 0.06, 0, 0.6, 0.7, false);
+  solid.push(box(W + 0.24, 0.16, D + 0.24, 0, base, 0, new THREE.Color(wood).multiplyScalar(0.6)));
   // door
   solid.push(box(1.0, 2.05, 0.12, 0, 1.03, -D / 2 - 0.03, 0x3a2213), box(1.5, 0.2, 0.9, 0, 0.02, -D / 2 - 0.4, 0x8f8a80));
   // balcony
