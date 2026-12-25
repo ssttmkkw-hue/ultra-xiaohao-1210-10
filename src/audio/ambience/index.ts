@@ -3,6 +3,7 @@ import type { AmbienceId } from '../types';
 import { cafe } from './interior';
 import { kyotoShrine, kyotoStreet, kyotoTea } from './kyoto';
 import { alpine, arcticNight, lake, ocean, space, waterfall } from './nature';
+import { parisQuay, veniceCanal } from './europe';
 import { airport, cabin, road, ship, train, windHigh } from './transport';
 
 type Id = Exclude<AmbienceId, 'none'>;
@@ -30,6 +31,8 @@ const AMBIENCES: Record<Id, { build: (L: Layer) => void; trim: number; voices?: 
   'arctic-night': { build: arcticNight, trim: 1 },
   road: { build: road, trim: 1 },
   ship: { build: ship, trim: 1 },
+  'paris-quay': { build: parisQuay, trim: 1 },
+  'venice-canal': { build: veniceCanal, trim: 1 },
 };
 
 export const AMBIENCE_IDS = Object.keys(AMBIENCES) as Id[];

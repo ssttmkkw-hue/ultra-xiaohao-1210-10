@@ -12,4 +12,6 @@ export const SCENES: Record<string, SceneFactory> = {
   'place-ch-lake': () => import('./places/switzerland/lake'),
   'place-kyo-torii': () => import('./places/kyoto/torii'),
   'place-is-lagoon': () => import('./places/iceland/lagoon'),
+  'place-par-seine': () => import('./places/france/seine'),
+  'place-ven-rio': () => import('./places/italy/rio'),
 };

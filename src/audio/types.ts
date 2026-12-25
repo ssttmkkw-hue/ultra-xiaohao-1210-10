@@ -22,6 +22,8 @@ export type AmbienceId =
   | 'arctic-night' // still cold night: faint wind, ice creaks, silence
   | 'road' // car interior: tyre/wind noise. params: speed(0..1)
   | 'ship' // hull water wash, gulls, low engine
+  | 'paris-quay' // river quay: far traffic, terrace murmur, cups, laps, a barge going by
+  | 'venice-canal' // small canal: water on stone, footsteps, voices from windows, bells over the roofs
   | 'none';
 
 /** Generative music cues. Sparse, long-form, never a short loop. */
@@ -32,6 +34,8 @@ export type MusicId =
   | 'alps' // warm, pastoral: strings pad + alpine-ish plucked motif
   | 'kyoto' // in-scale (miyako-bushi / yo) koto-like plucks + shakuhachi-like breathy lead
   | 'iceland' // sparse felt-piano + bowed pads, lots of space
+  | 'paris' // slow left-bank waltz: felt piano, a breath of flute
+  | 'venice' // barcarolle in 6/8: harp rocking, tines, long pads
   | 'soaring' // the fly-over: builds, orchestral-feeling swells
   | 'journal' // quiet music-box/piano for the travel journal
   | null;

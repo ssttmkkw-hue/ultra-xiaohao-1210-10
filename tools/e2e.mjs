@@ -2,7 +2,7 @@
 /**
  * End-to-end check of the whole loop in a real browser, against the production server.
  *   npm run build && npm test            (starts its own server on a free port)
- *   node tools/e2e.mjs [--mobile] [--landscape] [--part 1|2|3|4] [--shots dir]
+ *   node tools/e2e.mjs [--mobile] [--landscape] [--part 1|2|3|4|5|6] [--shots dir]
  * Travel → arrive → talk → change the world → collect → photograph → journal → reload and resume.
  */
 import { createRequire } from 'node:module';
@@ -137,6 +137,27 @@ try {
   await wait(5000); await shot('kyoto');
   const mem = await page.evaluate(() => window.__wr.app.renderer.info.memory);
   check('scenes release their GPU memory', mem.geometries < 260 && mem.textures < 90, JSON.stringify(mem));
+  }
+  // the two European cities: arrive, talk, eat, find the secret, wait for the lights
+  for (const [p, dest, from, npc, food, rest, secret, dusk] of [['5', 'paris', 'venice', 'par-bouquiniste', 'par-cafe', 'par-tower-lights', 'cat', 21], ['6', 'venice', 'paris', 'ven-remer', 'ven-cicchetti', 'ven-lamps', 'chalk', 18.4]]) {
+    if (part !== 'all' && part !== p) continue;
+    await open(); await seedAt(from); await click('.title .cta'); await mode('place'); await wait(1000);
+    await page.evaluate((d) => { void window.__wr.game.travelTo(d, 'flight'); }, dest); await ride();
+    check(`${dest}: the flight arrives`, await page.evaluate((d) => { const s = window.__wr.game.store.state; return s.location.dest === d && !!s.visited[d] && window.__wr.app.scenes.currentId.startsWith('place-'); }, dest));
+    await wait(5000); await shot(dest);
+    await page.evaluate((n) => window.__wr.game.dialogue.talkTo(n), npc); await wait(2500);
+    check(`${dest}: a resident answers`, await page.evaluate((n) => { const g = window.__wr.game; return g.dialogue.target?.id === n && g.dialogue.history.length > 0; }, npc));
+    await say('讲讲你的故事'); await wait(3600); await shot(`${dest}-talk`);
+    await page.evaluate(() => window.__wr.game.dialogue.leave()); await wait(500);
+    const spots = await page.evaluate(() => (window.__wr.app.scenes.current ?? window.__wr.app.scenes.active)?.hotspots?.().map((h) => h.id) ?? []);
+    check(`${dest}: every place in the world data exists in the scene`, spots.length === 8 && spots.includes(secret), spots.join(' '));
+    await page.evaluate((a) => window.__wr.game.dialogue.play({ lines: [], actions: [{ type: 'do_activity', activity: a }] }, 'model'), food).catch(() => {}); await wait(3000);
+    check(`${dest}: the local dish is collected`, await state((s) => s.foods.length >= 1));
+    await shot(`${dest}-food`); await page.keyboard.press('Escape'); await wait(500);
+    await page.evaluate((a) => window.__wr.game.dialogue.play({ lines: [], actions: [{ type: 'do_activity', activity: a }] }, 'model'), rest).catch(() => {}); await wait(3600);
+    const at = await state((s) => s.clock.tod);
+    check(`${dest}: waiting brings the evening`, Math.abs(at - dusk) < 0.6, `${at.toFixed(2)} h`);
+    await page.keyboard.press('Escape'); await wait(2500); await shot(`${dest}-evening`);
   }
   const over = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   check('page never scrolls sideways', !over);

@@ -155,3 +155,98 @@ void wrSurface(inout WrSurface s){
 }`,
   uniforms: { uSnowy: { value: 0 } },
 };
+
+/** Shared by the two lowlands: a patchwork of fields, each with its own crop and plough direction. */
+const FIELDS = /* glsl */ `
+float cropHash(vec2 p){ p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+vec3 cropField(vec2 p, out float hedge){
+  vec2 w = p + 90.0 * (vec2(snoise(p / 900.0), snoise(p / 900.0 + 31.0)) - 0.5);
+  float a = floor(snoise(p / 5200.0 + 5.0) * 4.0) * 0.55 + 0.2;
+  w = mat2(cos(a), -sin(a), sin(a), cos(a)) * w;
+  float row = floor(w.y / 260.0);
+  vec2 g = vec2(w.x / mix(210.0, 520.0, cropHash(vec2(row, 3.0))) + cropHash(vec2(row, 7.0)) * 9.0, w.y / 260.0);
+  vec2 id = floor(g), f = fract(g);
+  float k = cropHash(id + 11.0), t = cropHash(id + 47.0);
+  vec3 c = k < 0.34 ? vec3(0.085, 0.125, 0.032) : k < 0.56 ? vec3(0.32, 0.25, 0.105) : k < 0.74 ? vec3(0.14, 0.165, 0.05) : k < 0.88 ? vec3(0.185, 0.125, 0.075) : vec3(0.40, 0.34, 0.07);
+  c *= 0.8 + 0.4 * t;
+  c *= 0.93 + 0.07 * sin((t < 0.5 ? w.x : w.y) * 0.55);
+  float e = min(min(f.x, 1.0 - f.x) * 330.0, min(f.y, 1.0 - f.y) * 260.0);
+  hedge = (1.0 - smoothstep(4.0, 10.0, e)) * step(0.4, cropHash(id + 5.0));
+  return c;
+}`;
+
+const RIVER = (name: string) => /* glsl */ `float ${name}(vec2 p){
+  float c = 1500.0 * sin(p.y / 2300.0) + 700.0 * sin(p.y / 1050.0 + 1.7) + 260.0 * (snoise(p / 1600.0) - 0.5) + 700.0;
+  return abs(p.x - c) / sqrt(1.0 + pow(0.65 * cos(p.y / 2300.0) + 0.66 * cos(p.y / 1050.0 + 1.7), 2.0));
+}`;
+
+/** Paris basin: rolling farmland, dark woods and a slow river in wide loops. */
+export const PLAIN: TerrainProfile = {
+  name: 'plain',
+  waterLevel: 0,
+  range: [-30, 260],
+  fineSize: 16000,
+  coarseSize: 90000,
+  water: { shallow: 0x6f8f72, deep: 0x23413f, absorb: 0.3, waves: 0.12, foam: 0.0 },
+  macro: /* glsl */ `
+${RIVER("riverD")}
+float wrMacroH(vec2 p){
+  float d = riverD(p);
+  float hills = 16.0 + 95.0 * pow(snoise(p / 5200.0 + 2.0), 1.6) + 34.0 * snoise(p / 1700.0 + 9.0);
+  return mix(-9.0, 5.0 + hills * smoothstep(120.0, 1900.0, d), smoothstep(62.0, 92.0, d));
+}`,
+  detail: /* glsl */ `
+float wrDetailH(vec2 p, float minWave, float baseH, float slope){
+  float wood = smoothstep(0.60, 0.63, snoise(p * 0.00085 + 3.0) * 0.8 + snoise(p * 0.006) * 0.2) * smoothstep(4.0, 9.0, baseH);
+  return wood * (9.0 + 7.0 * snoise(p * 0.09));
+}`,
+  surface: FIELDS + RIVER('riverS') + /* glsl */ `
+void wrSurface(inout WrSurface s){
+  vec2 p = s.pos.xz;
+  float hedge;
+  vec3 col = cropField(p, hedge);
+  float n = snoise(p * 0.09), wood = smoothstep(0.60, 0.63, snoise(p * 0.00085 + 3.0) * 0.8 + snoise(p * 0.006) * 0.2);
+  vec3 tree = mix(vec3(0.016, 0.034, 0.012), vec3(0.07, 0.10, 0.028), n);
+  col = mix(col, tree, max(wood, hedge * 0.9));
+  // villages: a scatter of pale walls and slate along the river
+  float d = riverS(p), v = smoothstep(0.66, 0.72, snoise(p * 0.0016 + 21.0)) * (1.0 - wood) * smoothstep(110.0, 160.0, d);
+  vec2 h = floor(p / 17.0);
+  float b = cropHash(h);
+  col = mix(col, b > 0.62 ? mix(vec3(0.42, 0.37, 0.30), vec3(0.20, 0.15, 0.13), step(0.8, b)) : tree * 1.6, v);
+  col = mix(col, vec3(0.10, 0.12, 0.05), 1.0 - smoothstep(90.0, 135.0, d));
+  s.albedo = col; s.rough = 1.0;
+}`,
+};
+
+/** The Venetian lagoon: salt marsh cut by winding channels, sand bars, farmland behind. */
+export const LAGOON: TerrainProfile = {
+  name: 'lagoon',
+  waterLevel: 0,
+  range: [-30, 60],
+  fineSize: 16000,
+  coarseSize: 90000,
+  water: { shallow: 0x7fb8a0, deep: 0x1f5a62, absorb: 0.32, waves: 0.18, foam: 0.05 },
+  macro: /* glsl */ `
+float wrMacroH(vec2 p){
+  vec2 w = p + 420.0 * (vec2(snoise(p / 1500.0), snoise(p / 1500.0 + 17.0)) - 0.5);
+  float n = snoise(w / 2700.0 + 6.0) * 0.62 + snoise(w / 900.0) * 0.38;
+  float c1 = abs(snoise(w / 1300.0 + 40.0) - 0.5), c2 = abs(snoise(w / 420.0 + 70.0) - 0.5);
+  float marsh = smoothstep(0.50, 0.58, n) * smoothstep(0.012, 0.045, c1) * smoothstep(0.02, 0.06, c2);
+  float inland = smoothstep(4200.0, 6200.0, length(p - vec2(3600.0, 1200.0)) + 1500.0 * (n - 0.5));
+  float h = mix(-5.0 - 9.0 * smoothstep(0.5, 0.2, n), 1.6, marsh);
+  return mix(h, 5.0 + 3.0 * n, inland * smoothstep(0.01, 0.03, c1));
+}`,
+  detail: /* glsl */ `
+float wrDetailH(vec2 p, float minWave, float baseH, float slope){ return (snoise(p / 22.0) - 0.5) * 0.8 * smoothstep(0.0, 1.5, baseH); }`,
+  surface: FIELDS + /* glsl */ `
+void wrSurface(inout WrSurface s){
+  vec2 p = s.pos.xz;
+  float hedge, n1 = snoise(p * 0.006), n2 = snoise(p * 0.05);
+  vec3 crop = cropField(p, hedge);
+  crop = mix(crop, vec3(0.03, 0.05, 0.018), hedge * 0.8);
+  vec3 marsh = mix(vec3(0.115, 0.12, 0.045), vec3(0.24, 0.165, 0.105), smoothstep(0.35, 0.7, n1 * 0.7 + n2 * 0.3));
+  vec3 col = mix(marsh, crop, smoothstep(3.6, 5.0, s.h));
+  col = mix(vec3(0.24, 0.205, 0.15), col, smoothstep(0.2, 1.2, s.h + (n2 - 0.5) * 0.6));
+  s.albedo = col; s.rough = 0.95;
+}`,
+};

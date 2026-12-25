@@ -179,6 +179,8 @@ export function mountDialogue(ui: UI) {
       switzerland: ['找一家能看到雪山的咖啡馆', '在这里待到日落'],
       kyoto: ['找个地方喝茶听雨', '等灯笼亮起来'],
       iceland: ['去等一场极光', '在这里待到天黑'],
+      paris: ['找个露天座喝杯咖啡', '等铁塔亮灯'],
+      venice: ['坐一程贡多拉', '等水边的灯亮起来'],
     };
     return [...(byDest[s.location.dest ?? ''] ?? ['四处走走', '在这里待到日落']), mate];
   };

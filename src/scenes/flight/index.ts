@@ -5,7 +5,7 @@ import { CloudLayer } from '@/gfx/clouds';
 import { LookController } from '@/core/look';
 import { clamp, lerp, smoothstep } from '@/core/math';
 import { Terrain, type TerrainProfile } from '@/gfx/terrain/terrain';
-import { ISLES } from '@/gfx/terrain/profiles';
+import { ISLES, LAGOON, PLAIN } from '@/gfx/terrain/profiles';
 import { VALLEY } from '@/gfx/terrain/valley';
 import { AURORA_GLSL } from './aurora';
 import { SKY_GLSL } from '@/gfx/atmosphere';
@@ -27,6 +27,8 @@ interface Arrival {
 const ARRIVALS: Record<string, Arrival> = {
   switzerland: { profile: VALLEY, end: [900, 0, -2600], heading: 88, alt: [2700, 1500], sun: [9, 20, 11, 17], az: -48, line: '云层下面，是阿尔卑斯的湖与雪线' },
   kyoto: { profile: ISLES, end: [3600, 0, 1200], heading: 70, alt: [1900, 700], sun: [20, 12, 3, 6], az: -36, line: '海面上散落着岛屿，陆地就在前面' },
+  paris: { profile: PLAIN, end: [3600, 0, 1200], heading: 70, alt: [2100, 620], sun: [24, 17, 9, 12], az: -36, line: '田野像拼布一样铺开，一条河在里面慢慢拐弯' },
+  venice: { profile: LAGOON, end: [3600, 0, 1200], heading: 70, alt: [1900, 520], sun: [6, 13, 20, 27], az: -36, line: '陆地碎成了小岛，中间全是水' },
   iceland: { profile: ISLES, snowy: true, end: [3600, 0, 1200], heading: 70, alt: [1900, 800], sun: [12, 5, -3, -9], az: -36, line: '最后一点天光沉进北大西洋' },
 };
 

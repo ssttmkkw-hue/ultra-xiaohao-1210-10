@@ -1,5 +1,5 @@
 /**
- * The eight generative cues. Each is an endless generator: it composes one
+ * The generative cues. Each is an endless generator: it composes one
  * harmonic unit / phrase at a time from a handful of rules (mode, chord pool,
  * a remembered motif and its variations, call-and-response, rests and long
  * silences), so no two minutes are the same and nothing loops.
@@ -450,6 +450,85 @@ function* iceland(m: MusicLayer) {
   }
 }
 
+/* ───────────────────────── paris — an unhurried waltz (G major, borrowed colours) ───────────────────────── */
+function* paris(m: MusicLayer) {
+  const r = m.rng;
+  m.bpm = 84;
+  const sc = new Scale(43, SCALES.major);
+  const progs = [
+    [0, 5, 1, 4],
+    [0, 2, 3, 4],
+    [3, 2, 1, 4],
+    [5, 1, 4, 0],
+  ];
+  let motif = genMotif(r, r.int(4, 6), [1, 1, 2, 3], undefined, 3);
+  const near: Out = { dry: 0.7, room: 0.3, hall: 0.45 };
+  while (true) {
+    const prog = r.pick(progs), sings = r.chance(0.8), flute = r.chance(0.3);
+    for (let i = 0; i < prog.length; i++) {
+      const deg = prog[i], ch = sc.chord(deg), root = fold(sc.note(deg), 38);
+      for (let bar = 0; bar < 2; bar++) {
+        const b = bar * 3, bass = bar ? fold(sc.note(deg + 4), 38) : root;
+        m.at(b, (t) => piano(m, t, bass, 0.42, 2.4, { gain: 0.9, out: near, felt: 0.9 }), 0.012);
+        for (const off of [1, 2]) {
+          if (off === 2 && r.chance(0.25)) continue;
+          const v = r.range(0.2, 0.28);
+          // the second and third beats: a small rolled chord with an added seventh
+          [2, 4, 6].forEach((c, k) => { const midi = fold(sc.note(deg + c), 55); m.at(b + off + 0.03 * k, (t) => piano(m, t, midi, v, 0.7, { gain: 0.9, out: near, felt: 1 }), 0.01); });
+        }
+      }
+      if (r.chance(0.5)) { const midis = [root + 12, fold(sc.note(deg + 2), 55), fold(sc.note(deg + 4), 58)]; m.at(0, (t) => pad(m, t, midis, 6 * m.beat, { kind: 'glass', gain: 0.22, attack: 2, release: 3, cutoff: 1500, out: { dry: 0.3, hall: 1 } })); }
+      if (sings && !(i === 3 && r.chance(0.5))) {
+        const mo = i % 2 ? vary(r, motif) : motif;
+        playMotif(m, mo, {
+          sc, anchor: snap(14 + r.pick([0, 2, 4]), ch, 7), start: r.pick([0, 0.5, 1]), chord: ch, vel: r.range(0.4, 0.56), stretch: Math.min(1, 5 / motifBeats(mo)),
+          play: (t, midi, v, hold) => (flute ? breath(m, t, midi, Math.max(0.4, hold * 0.95), { kind: 'flute', gain: 0.16 * v, out: { dry: 0.4, hall: 0.9, pan: 0.2 }, vib: 12 }) : piano(m, t, midi, v, Math.max(0.8, hold), { gain: 1, out: near, felt: 0.6 })),
+        });
+      }
+      yield 6;
+    }
+    if (r.chance(0.35)) motif = genMotif(r, r.int(4, 6), [1, 1, 2, 3], undefined, 3);
+    if (r.chance(0.5)) yield sec(m, r.range(6, 20));
+  }
+}
+
+/* ───────────────────────── venice — barcarolle, 6/8 like a boat (F major / D minor) ───────────────────────── */
+function* venice(m: MusicLayer) {
+  const r = m.rng;
+  m.bpm = 100; // eighth notes
+  const sc = new Scale(41, SCALES.major);
+  const progs = [
+    [0, 5, 3, 4],
+    [5, 3, 0, 4],
+    [0, 1, 4, 0],
+    [5, 1, 4, 5],
+  ];
+  let motif = genMotif(r, r.int(3, 5), [1, 2, 3, 3], undefined, 3);
+  const wide: Out = { dry: 0.55, hall: 0.8 };
+  while (true) {
+    const prog = r.pick(progs), sings = r.chance(0.75);
+    for (let i = 0; i < prog.length; i++) {
+      const deg = prog[i], ch = sc.chord(deg), root = fold(sc.note(deg), 41);
+      // rocking accompaniment: down – up, down – up
+      const fig = [root, fold(sc.note(deg + 4), 48), fold(sc.note(deg + 2), 60), fold(sc.note(deg + 4), 60), fold(sc.note(deg + 2), 60), fold(sc.note(deg + 4), 48)];
+      for (let bar = 0; bar < 2; bar++)
+        fig.forEach((midi, k) => { if (bar && k === 0 && r.chance(0.3)) return; const v = [0.5, 0.28, 0.34, 0.4, 0.28, 0.24][k] * r.range(0.9, 1.08); m.at(bar * 6 + k, (t) => pluck(m, t, midi, v, { kind: 'harp', gain: 0.55, out: wide }), 0.014); });
+      const midis = [root, fold(sc.note(deg + 4), 50), fold(sc.note(deg + 2), 58)];
+      m.at(0, (t) => pad(m, t, midis, 11 * m.beat, { kind: 'glass', gain: 0.32, attack: 3, release: 4, cutoff: 1700, out: { dry: 0.3, hall: 1 } }));
+      if (sings && r.chance(0.8)) {
+        const mo = r.chance(0.55) ? motif : vary(r, motif), low = r.chance(0.5);
+        playMotif(m, mo, {
+          sc, anchor: snap((low ? 14 : 21) + r.pick([0, 2]), ch, 7), start: r.pick([0, 1, 3]), chord: ch, vel: r.range(0.4, 0.58), stretch: Math.min(1.5, 9 / motifBeats(mo)),
+          play: (t, midi, v, hold) => (low ? piano(m, t, midi, v, Math.max(1, hold), { gain: 0.9, out: wide, felt: 0.7 }) : tine(m, t, midi, v, { kind: 'vibe', gain: 0.3, out: { dry: 0.35, hall: 1 } })),
+        });
+      }
+      yield 12;
+    }
+    if (r.chance(0.35)) motif = genMotif(r, r.int(3, 5), [1, 2, 3, 3], undefined, 3);
+    if (r.chance(0.55)) yield sec(m, r.range(8, 24));
+  }
+}
+
 /* ───────────────────────── soaring — builds over minutes, peaks, releases ───────────────────────── */
 function* soaring(m: MusicLayer) {
   const r = m.rng;
@@ -614,7 +693,7 @@ function* journal(m: MusicLayer) {
   }
 }
 
-export type CueId = 'theme' | 'departure' | 'cruise' | 'alps' | 'kyoto' | 'iceland' | 'soaring' | 'journal';
+export type CueId = 'theme' | 'departure' | 'cruise' | 'alps' | 'kyoto' | 'iceland' | 'paris' | 'venice' | 'soaring' | 'journal';
 
 /** cue + level trim (from offline measurement; music sits well under the ambience) */
 export const CUES: Record<CueId, { fn: CueFn; trim: number }> = {
@@ -624,6 +703,8 @@ export const CUES: Record<CueId, { fn: CueFn; trim: number }> = {
   alps: { fn: alps, trim: 1 },
   kyoto: { fn: kyoto, trim: 1 },
   iceland: { fn: iceland, trim: 1 },
+  paris: { fn: paris, trim: 1 },
+  venice: { fn: venice, trim: 1 },
   soaring: { fn: soaring, trim: 1 },
   journal: { fn: journal, trim: 1 },
 };

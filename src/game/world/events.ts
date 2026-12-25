@@ -583,6 +583,119 @@ export const ENCOUNTERS: EncounterDef[] = [
   },
 
   /* ───────────────────────────── 远方的消息 ───────────────────────────── */
+  /* ───────────────────────────── 巴黎 ───────────────────────────── */
+  {
+    id: 'paris-ticket',
+    title: '旧书里掉出一张车票，背面写着半句话',
+    kind: 'encounter',
+    where: { mode: 'place', node: ['par-seine'] },
+    weight: 5,
+    once: true,
+    lines: [
+      n('你随手翻开一本旧小说，一张发黄的地铁票掉了出来。背面有人用很细的笔写着：「如果下雨，就在——」后面没有了。'),
+      c({
+        zhouyu: '……没写完的比较好。',
+        xiaoman: '在哪儿？！在哪儿啊！谁写字写一半的！我今晚睡不着了。',
+        gu: '夹回去吧。说不定写的人哪天还要回来找。',
+      }),
+    ],
+    choices: [
+      {
+        label: '夹回原来那一页',
+        kind: 'do',
+        lines: [n('你把车票夹回第八十七页，合上书，放回原位。走出几步，你又回头看了一眼它的书脊，记住了颜色。')],
+        actions: [
+          { type: 'journal', title: '第八十七页', text: '旧书里掉出一张车票，背面写着「如果下雨，就在——」。我把它夹回了第八十七页。' },
+          { type: 'remember', text: '在旧书摊翻到一张只写了半句话的车票', kind: 'place' },
+        ],
+      },
+      {
+        label: '问问奥黛尔',
+        kind: 'ask',
+        lines: [p('par-bouquiniste', '我看看。……这种票早就不用了。写的人要么等到了，要么没等到，反正都已经不下雨了。')],
+        actions: [{ type: 'meet', npc: 'par-bouquiniste' }, { type: 'affinity', npc: 'par-bouquiniste', delta: 1 }],
+      },
+    ],
+  },
+  {
+    id: 'paris-rain-awning',
+    title: '一阵雨，半条街的人都挤到了咖啡馆的雨棚下',
+    kind: 'encounter',
+    where: { mode: 'place', node: ['par-seine'] },
+    when: { weather: ['rain'] },
+    weight: 6,
+    once: true,
+    lines: [
+      n('雨忽然大了。半条街的人都躲到了红色的雨棚下面，陌生人肩膀挨着肩膀，看雨从棚边上挂成一道帘子。'),
+      x('服务生', '咖啡馆', '站着不收钱。站着叹气也不收钱。'),
+    ],
+    actions: [{ type: 'remember', text: '在咖啡馆的雨棚下和半条街的人一起躲雨', kind: 'weather' }],
+  },
+  /* ───────────────────────────── 威尼斯 ───────────────────────────── */
+  {
+    id: 'venice-basket',
+    title: '三楼放下一只篮子，绳子卡在了花盆上',
+    kind: 'encounter',
+    where: { mode: 'place', node: ['ven-rio'] },
+    weight: 5,
+    once: true,
+    lines: [n('一只藤篮从三楼的窗口慢慢放下来，绳子却绕住了二楼的花盆，停在你头顶不远的地方，打着转。楼上探出一个满头卷发夹的脑袋。')],
+    choices: [
+      {
+        label: '踮起脚，帮她解开',
+        kind: 'do',
+        lines: [
+          n('你够了两次才够到。篮子落到地上，里面是一张纸条和几枚硬币：「两个面包，纳内知道哪种。」你替她跑了一趟。篮子升回去的时候，里面少了一颗橘子——它在你手里。'),
+        ],
+        actions: [
+          { type: 'journal', title: '三楼的篮子', text: '替三楼的太太解开了绕在花盆上的绳子，又跑腿买了两个面包。报酬是一颗橘子。' },
+          { type: 'remember', text: '帮三楼的太太解开了篮子的绳子，换来一颗橘子', kind: 'person' },
+          { type: 'bond', delta: 1 },
+        ],
+      },
+      { label: '仰头看着，给她指方向', kind: 'ask', lines: [n('「左边一点！不，您的左边！」你们用两种语言喊了半分钟，花盆晃了晃，绳子松了。她朝你抛下来一个飞吻。')] },
+    ],
+  },
+  {
+    id: 'venice-fog-oar',
+    title: '雾里先传来一声「哦——诶」，然后才有船',
+    kind: 'encounter',
+    where: { mode: 'place', node: ['ven-rio'] },
+    when: { weather: ['fog'] },
+    weight: 6,
+    once: true,
+    lines: [
+      n('雾里传来一声拖得很长的「哦——诶」。你等了几秒，先看见一片铁做的船头，然后才是船，然后才是人。它从你面前滑过去，又一点一点还给了雾。'),
+      c({
+        zhouyu: '……我没按快门。有些东西会被拍没的。',
+        xiaoman: '我起鸡皮疙瘩了。你看，你看我胳膊。',
+        gu: '看不见的拐角，先喊一声。几百年的交通规则，比红绿灯好听。',
+      }),
+    ],
+    actions: [{ type: 'remember', text: '在雾里先听见一条船，然后才看见它', kind: 'weather' }],
+  },
+  {
+    id: 'msg-bouquiniste',
+    title: '奥黛尔发来消息：字典有人买了',
+    kind: 'message',
+    where: { mode: 'place' },
+    when: { met: ['par-bouquiniste'], away: 'paris' },
+    weight: 4,
+    once: true,
+    lines: [n('手机亮了一下。发信人的头像是一只深绿色的箱子。')],
+    actions: [{ type: 'inbox', npc: 'par-bouquiniste', text: '有人买走了猫睡的那本字典。猫看了他很久。第二天他把书送回来了，说少了字母 C 也能过。本站通报完毕。——奥黛尔' }],
+  },
+  {
+    id: 'msg-remer',
+    title: '莱奥内发来消息：今晚数到五',
+    kind: 'message',
+    where: { mode: 'place' },
+    when: { met: ['ven-remer'], away: 'venice' },
+    weight: 4,
+    once: true,
+    lines: [n('一条很慢的消息：对方「正在输入」了将近五分钟。')],
+    actions: [{ type: 'inbox', npc: 'ven-remer', text: '今晚我数到五。二楼搬来一对年轻人，窗帘还没装，灯很亮。我把睡觉时间推迟了一盏灯。——莱奥内' }],
+  },
   {
     id: 'msg-boatman',
     title: '于利托孙女发来消息：船下水了',

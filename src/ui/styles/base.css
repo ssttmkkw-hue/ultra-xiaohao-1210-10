@@ -148,7 +148,7 @@
 
 /* edge scrims: only where text sits */
 .scrim { position: absolute; left: 0; right: 0; pointer-events: none; }
-.scrim.top { top: 0; height: 32%; background: linear-gradient(to bottom, rgba(5, 7, 12, 0.5), rgba(5, 7, 12, 0.18) 45%, transparent); }
+.scrim.top { top: 0; height: 32%; background: linear-gradient(to bottom, rgba(5, 7, 12, 0.62), rgba(5, 7, 12, 0.3) 45%, transparent); }
 .scrim.bottom { bottom: 0; height: 36%; background: linear-gradient(to top, rgba(5, 7, 12, 0.6), rgba(5, 7, 12, 0.22) 45%, transparent); }
 
 /* ───────── motion preferences ───────── */

@@ -65,7 +65,7 @@ const SAMPLE_DATA: GlobeData = {
     { id: 'switzerland', name: '瑞士', nameEn: 'Bernese Oberland', lat: 46.69, lon: 7.86, open: true, visited: true, accent: '#8fc3d9' },
     { id: 'kyoto', name: '京都', nameEn: 'Kyoto', lat: 35.01, lon: 135.77, open: true, visited: false, accent: '#d9694a' },
     { id: 'iceland', name: '冰岛', nameEn: 'South Coast', lat: 63.6, lon: -19, open: true, visited: false, accent: '#7fd6b3' },
-    { id: 'paris', name: '巴黎', nameEn: 'Paris', lat: 48.86, lon: 2.35, open: false, visited: false, accent: '#c9a7d8' },
+    { id: 'paris', name: '巴黎', nameEn: 'Paris', lat: 48.86, lon: 2.35, open: true, visited: false, accent: '#c9a7d8' },
   ],
   legs: [{ from: { lat: 31.23, lon: 121.47 }, to: { lat: 46.69, lon: 7.86 }, mode: 'flight' }],
   planned: 'kyoto',

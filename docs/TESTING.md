@@ -7,7 +7,8 @@
 | 类型检查与构建 | `npm run build` | 通过；整包 4.1 MB，主脚本 gzip 约 156 KB |
 | 服务端（用本地替身代替模型接口） | `node tools/server-test.mjs` | 14 / 14 |
 | 宿主页面适配（替身） | `node tools/hosted-test.mjs` | 5 / 5 |
-| 桌面端到端，四段 | `node tools/e2e.mjs --part 1…4` | 12 + 5 + 8 + 4，全部通过 |
+| 桌面端到端，六段 | `node tools/e2e.mjs --part 1…6` | 12 + 5 + 8 + 4 + 7 + 7，全部通过（5 为巴黎，6 为威尼斯） |
+| 巴黎、威尼斯，手机竖屏与横屏 | `--part 5/6 --mobile [--landscape]` | 各 7，全部通过 |
 | 手机竖屏，第 1、2 段 | `--mobile` | 12 + 5，全部通过 |
 | 手机横屏，第 1、2 段 | `--mobile --landscape` | 12 + 5，全部通过 |
 
