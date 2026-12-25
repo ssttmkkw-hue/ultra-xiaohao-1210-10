@@ -9,20 +9,12 @@ const placeholder: SceneFactory = () => import('./dev/placeholder');
  */
 export const SCENES: Record<string, SceneFactory> = {
   globe: () => import('./globe'),
-  flight: placeholder,
-  train: placeholder,
-  flyover: placeholder,
-  // road: () => import('./road'),
-
-  'place-ch-lake': placeholder,
-  'place-ch-alp': placeholder,
-  'place-ch-cafe': placeholder,
-  'place-kyo-street': placeholder,
+  flight: () => import('./flight'),
+  train: () => import('./train'),
+  flyover: () => import('./flyover'),
+  'place-ch-lake': () => import('./places/switzerland/lake'),
   'place-kyo-torii': () => import('./places/kyoto/torii'),
-  'place-kyo-tea': placeholder,
-  'place-is-beach': placeholder,
-  'place-is-falls': placeholder,
-  'place-is-lagoon': placeholder,
+  'place-is-lagoon': () => import('./places/iceland/lagoon'),
 
   placeholder,
   'dev-sky': () => import('./dev/skyTest'),

@@ -104,7 +104,7 @@ float lgFbm3(vec2 p){
   for (int i = 0; i < 3; i++){ s += a * lgN2(p); p = LG_M2 * p * 2.03; a *= 0.5; }
   return s;
 }
-float lgIGN(vec2 fc){ return fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715)))); }
+float lgIGN(vec2 fc){ return fract(sin(dot(fc, vec2(12.9898, 78.233))) * 43758.5453); }
 `;
 
 /**
@@ -157,13 +157,13 @@ vec3 lgAurora(vec3 rd, float jitter, int steps){
   float A3 = mix(0.012, 0.06, act);
   float vS = mix(-3.3, 1.25, smoothstep(0.1, 1.0, act));   // southern edge of the oval
   const float vN = -6.2;
-  const float FREQ = 0.95;                   // sheets per unit across
-  float w = mix(0.075, 0.03, act);
+  const float FREQ = 0.52;                   // sheets per unit across
+  float w = mix(0.085, 0.05, act);
 
   vec3 acc = vec3(0.0);
   float zPrev = 0.0, FPrev = 0.0, tPrev = tA;
   for (int i = 0; i <= steps; i++){
-    float f = (float(i) + (i == 0 ? 0.0 : jitter - 0.5)) / float(steps);
+    float f = (float(i) + (i == 0 ? 0.0 : (jitter - 0.5))) / float(steps);
     f = clamp(f, 0.0, 1.0);
     float h = h0 + (hTop - h0) * f * f;
     float t = -rs + sqrt(rs * rs + 2.0 * LG_RE * h + h * h);
@@ -192,18 +192,18 @@ vec3 lgAurora(vec3 rd, float jitter, int steps){
       float tall = mix(0.55, 1.0, r2) * mix(0.75, 1.25, act) * (0.7 + 0.6 * r1);
       // envelope: where the oval is, patchiness along the arcs, travelling surge
       float env = smoothstep(vN - 1.2, vN, vw) * smoothstep(vS + 0.45, vS - 0.25, vw);
-      float patch = smoothstep(0.18, 0.62, e.x + (act - 0.5) * 0.45);
+      float patchy = smoothstep(0.18, 0.62, e.x + (act - 0.5) * 0.45);
       float surge = exp(-pow((u - uAurSurge.x) * 0.55, 2.0)) * uAurSurge.y;
-      float amp = env * (0.25 + 0.75 * patch) * (1.0 + 1.6 * surge) * rays;
+      float amp = env * (0.25 + 0.75 * patchy) * (1.0 + 1.6 * surge) * rays;
       // altitude profile & colour
       float edge = smoothstep(0.955, 1.02, hm);
-      float green = edge * exp(-(hm - 1.0) / (0.24 * tall));
+      float green = edge * exp(-(hm - 1.0) / (0.36 * tall));
       float violet = smoothstep(1.12, 1.75, hm) * exp(-(hm - 1.5) / (0.95 * tall));
       float pink = smoothstep(0.93, 0.975, hm) * (1.0 - smoothstep(0.99, 1.07, hm));
       float hot = clamp(act * 1.6 - 0.55 + surge * 0.8, 0.0, 1.0) * (0.4 + 0.6 * r1);
       vec3 c = vec3(0.10, 1.0, 0.40) * green
-             + vec3(0.42, 0.20, 0.95) * violet * mix(0.16, 0.5, act) * (0.5 + r2)
-             + vec3(1.0, 0.16, 0.50) * pink * hot * 1.3;
+             + vec3(0.42, 0.20, 0.95) * violet * mix(0.10, 0.27, act) * (0.5 + r2)
+             + vec3(1.0, 0.16, 0.50) * pink * hot * 0.38;
       // diffuse veil between the sheets
       float veil = env * (0.035 + 0.05 * e.y) * edge * exp(-(hm - 1.0) / 0.5);
       acc += (c * amp * dens + vec3(0.10, 0.85, 0.42) * veil) * ds;

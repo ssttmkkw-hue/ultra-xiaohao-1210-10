@@ -40,9 +40,10 @@ const errors = [];
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${m.type()}] ${m.text()}`); });
 page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`));
 const url = `http://localhost:${port}/?${query}${query.includes('lock=') ? '' : '&lock=1'}`;
+page.on('response', (r) => { if (r.status() >= 500) { console.error('[shot] server error', r.url()); process.exit(1); } });
 await page.goto(url, { waitUntil: 'load' });
 try {
-  await page.waitForFunction(() => window.__wr && (window.__wr.ready || window.__wr.error), null, { timeout: 90000 });
+  await page.waitForFunction(() => window.__wr && (window.__wr.ready || window.__wr.error), null, { timeout: 40000 });
 } catch {
   errors.push('[shot] timed out waiting for __wr.ready');
 }

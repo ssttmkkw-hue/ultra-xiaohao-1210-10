@@ -376,12 +376,15 @@ export class GameController extends Emitter<ControllerEvents> implements Directo
   async goNode(nodeId: string): Promise<boolean> {
     const node = World.node(nodeId);
     const s = this.store.state;
-    if (!node || this.busy || this.mode !== 'place' || s.location.node === nodeId) return false;
+    if (!node || this.busy || this.mode !== 'place') return false;
     const dest = World.destOfNode(nodeId);
     if (!dest || dest.id !== s.location.dest) return false;
     const fromNode = s.location.node!;
     const link = World.links(fromNode).find((l) => l.to === nodeId);
     const via: TransportMode = link?.via ?? 'walk';
+    // a scenic round trip (e.g. the mountain train) may start and end at the same node
+    const loop = fromNode === nodeId;
+    if (loop && !link) return false;
     this.busy = true;
     try {
       this.dialogue?.leave();
@@ -395,16 +398,17 @@ export class GameController extends Emitter<ControllerEvents> implements Directo
           to: { id: dest.id, name: dest.name, nameEn: dest.nameEn, country: dest.country, lat: dest.lat, lon: dest.lon },
           fromNode,
           toNode: nodeId,
-          variant: nodeId === 'ch-alp' ? 'ascent' : nodeId === 'ch-lake' ? 'descent' : `${fromNode}>${nodeId}`,
+          variant: loop ? 'round' : 'arrival',
           rideLength: s.settings.rideLength,
           tod: s.clock.tod,
         });
         this.notify({ type: 'transit', mode: via, phase: 'end', to: dest.id });
         this.emit('transit:end', { mode: via });
       }
-      if (!this.actions.gotoNode(nodeId)) return false;
+      if (loop) this.actions.advanceTime(2);
+      else if (!this.actions.gotoNode(nodeId)) return false;
       this.busy = false;
-      await this.enterPlace(nodeId, { arrival: false });
+      await this.enterPlace(nodeId, { arrival: false, resume: loop });
       return true;
     } finally {
       this.busy = false;

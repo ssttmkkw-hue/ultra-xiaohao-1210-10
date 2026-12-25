@@ -1,10 +1,39 @@
 import type { ActivityDef, CompanionDef, DestinationDef, HotspotDef, NodeDef, NpcDef } from '../types';
 import { DESTINATIONS, HOME } from './destinations';
-import { NPCS } from './npcs';
+import { NPCS as ALL_NPCS } from './npcs';
 import { ACTIVITIES } from './activities';
 import { COMPANIONS } from './companions';
-import { ENCOUNTERS } from './events';
+import { ENCOUNTERS as ALL_ENCOUNTERS } from './events';
 import type { EncounterDef } from './events';
+
+/*
+ * Written content may be ahead of the scenes that exist. Everything below is filtered
+ * against the nodes and hotspots that are actually built, so characters, tips and
+ * encounters for future places stay in the data files without ever reaching the player.
+ */
+const builtNodes = new Set(DESTINATIONS.flatMap((d) => d.nodes.map((n) => n.id)));
+const builtHotspots = new Set(DESTINATIONS.flatMap((d) => d.nodes.flatMap((n) => n.hotspots.map((h) => h.id))));
+const offered = new Set(DESTINATIONS.flatMap((d) => d.nodes.flatMap((n) => n.hotspots.map((h) => h.activity))));
+const NPCS: NpcDef[] = ALL_NPCS.filter((n) => builtNodes.has(n.node)).map((n) => ({
+  ...n,
+  lines: {
+    ...n.lines,
+    tips: n.lines.tips.filter((t) => (!t.node || builtNodes.has(t.node)) && (!t.hotspot || builtHotspots.has(t.hotspot)) && (!t.activity || offered.has(t.activity))),
+  },
+}));
+const npcIds = new Set(NPCS.map((n) => n.id));
+const ENCOUNTERS: EncounterDef[] = ALL_ENCOUNTERS.filter((e) => {
+  if (e.where.node && !e.where.node.some((n) => builtNodes.has(n))) return false;
+  if (e.where.transport?.every((t) => t === 'road')) return false;
+  if (e.when?.minNodes && e.when.minNodes > 1) return false;
+  if (e.when?.met?.some((n) => !npcIds.has(n)) || e.lines.some((l) => typeof l.who === 'object' && 'npc' in l.who && !npcIds.has(l.who.npc))) return false;
+  const ok = (a: { type: string; node?: string; npc?: string; activity?: string }) =>
+    (!a.node || builtNodes.has(a.node)) && (!a.npc || npcIds.has(a.npc)) && (!a.activity || offered.has(a.activity));
+  return (e.actions ?? []).every(ok);
+}).map((e) => ({
+  ...e,
+  choices: e.choices?.filter((c) => (c.actions ?? []).every((a: any) => (!a.node || builtNodes.has(a.node)) && (!a.activity || offered.has(a.activity)))),
+}));
 
 export { DESTINATIONS, HOME, NPCS, ACTIVITIES, COMPANIONS, ENCOUNTERS };
 export type { EncounterDef, EncounterLine, EncounterChoice, EncounterSpeaker } from './events';
