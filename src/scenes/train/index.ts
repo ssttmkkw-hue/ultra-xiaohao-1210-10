@@ -151,7 +151,7 @@ export default class Train implements GameScene {
       const kind = leg === LEGS.snow ? 0 : leg === LEGS.forest ? 1 : 2;
       // trees on the valley side, denser further down so the view keeps opening and closing
       const lists: Parameters<typeof instanced>[2][] = [[], [], []];
-      const count = [[320, 700, 1100], [900, 1900, 3000], [260, 520, 800]][kind][tier];
+      const count = [[300, 550, 850], [750, 1300, 2000], [220, 420, 650]][kind][tier];
       for (let i = 0, k = 0; i < count * 5 && k < count; i++) {
         const s = r() * (LEG_LEN + 480);
         t.at(s, v);

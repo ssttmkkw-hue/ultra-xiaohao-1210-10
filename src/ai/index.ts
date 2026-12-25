@@ -1,7 +1,7 @@
-import { Emitter } from '@/core/events';
-import type { Dialogue, DialogueEvents, DirectorHost } from '@/game/dialogue';
+import type { Dialogue, DirectorHost } from '@/game/dialogue';
 import type { GameActions } from '@/game/actions';
 import type { Store } from '@/game/store';
+import { Director } from './director';
 
 export interface DialogueDeps {
   store: Store;
@@ -9,19 +9,7 @@ export interface DialogueDeps {
   host: DirectorHost;
 }
 
-/** Placeholder dialogue — replaced by the AI director module. */
-class NullDialogue extends Emitter<DialogueEvents> implements Dialogue {
-  status = { mode: 'mock' as const, provider: 'none' };
-  target = null;
-  history = [];
-  async say() {}
-  async talkTo() {}
-  async choose() {}
-  leave() {}
-  notify() {}
-  update() {}
-}
-
-export function createDialogue(_deps: DialogueDeps): Dialogue {
-  return new NullDialogue();
+/** Starts with the simulated director; switches to the live model when our server reports one. */
+export function createDialogue(deps: DialogueDeps): Dialogue {
+  return new Director(deps);
 }

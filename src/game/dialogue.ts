@@ -95,6 +95,10 @@ export interface DirectorHost {
   goNode(nodeId: string): Promise<boolean>;
   /** Turn the camera toward a hotspot of the current node. */
   focusHotspot(hotspotId: string | null): void;
+  /** Leave the current place for the globe to choose the next leg. */
+  openGlobe?(): Promise<void>;
+  /** Raise the camera (photo mode). */
+  openCamera?(): void;
   /** Show a one-line notice (state changes, hints). */
   notice(text: string, kind?: 'info' | 'state' | 'fact'): void;
 }

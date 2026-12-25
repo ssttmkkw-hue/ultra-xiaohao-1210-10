@@ -149,6 +149,7 @@
 
 @media (orientation: portrait) {
   .lower { left: var(--pad-l); right: calc(var(--pad-r) + 36px); width: auto; transform: none; align-items: flex-start; text-align: left; bottom: calc(var(--pad-b) + 50px + var(--kb)); }
+  #ui[data-mode='place'] .lower { bottom: calc(var(--pad-b) + 100px + var(--kb)); }
   #ui[data-mode='globe'] .lower, #ui[data-mode='transit'] .lower, #ui[data-mode='flyover'] .lower { right: var(--pad-r); }
   .sub { align-items: flex-start; }
   .sub-text { font-size: 17px; line-height: 1.75; letter-spacing: 0.06em; }

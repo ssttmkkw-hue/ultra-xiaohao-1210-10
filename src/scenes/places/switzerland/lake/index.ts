@@ -136,8 +136,8 @@ export default class LakeScene extends PlaceBase {
     const J: THREE.BufferGeometry[] = [];
     for (let f = -1.5; f < LEN; f += 0.2) {
       const w = 2.5 + (r() - 0.5) * 0.12;
-      const col = new THREE.Color(0x8b7a66).multiplyScalar(0.85 + r() * 0.3);
-      J.push(tint(new THREE.BoxGeometry(w, 0.055, 0.188).translate((r() - 0.5) * 0.05, DECK - 0.03 + (r() - 0.5) * 0.004, -f), col));
+      const col = new THREE.Color(0x8b7a66).multiplyScalar(0.74 + r() * 0.42);
+      J.push(tint(new THREE.BoxGeometry(w, 0.055, 0.201).translate((r() - 0.5) * 0.05, DECK - 0.03 + (r() - 0.5) * 0.006, -f), col));
     }
     J.push(tint(new THREE.BoxGeometry(2.3, 0.03, LEN).translate(0, DECK - 0.075, -LEN / 2), 0x4a3d31));
     for (const s of [-1.02, 1.02]) J.push(tint(new THREE.BoxGeometry(0.16, 0.2, LEN).translate(s, DECK - 0.17, -LEN / 2), 0x4d4036));
@@ -190,7 +190,7 @@ export default class LakeScene extends PlaceBase {
     for (let z = -70; z < 60; z += 0.62) {
       const x = shoreX(z) + 3.4 + Math.sin(z * 0.2) * 0.12;
       if (Math.hypot(x - ROOT.x, z - ROOT.y) < 3.4 || Math.hypot(x - ux, z - uz) < 4.4 || Math.hypot(x - hx, z - hz) < 6) continue;
-      P.push(tint(new THREE.BoxGeometry(0.42, 0.46 + r() * 0.08, 0.6).rotateY((r() - 0.5) * 0.1).translate(x, h(x, z) + 0.2, z), new THREE.Color(0x8b877d).multiplyScalar(0.7 + r() * 0.45)));
+      P.push(tint(new THREE.BoxGeometry(0.42, 0.46 + r() * 0.05, 0.625).rotateY((r() - 0.5) * 0.1).translate(x, h(x, z) + 0.2, z), new THREE.Color(0x8b877d).multiplyScalar(0.7 + r() * 0.45)));
     }
     add(merge(P), solid);
     this.flag = new THREE.Mesh(this.flagGeometry(), solid);
@@ -207,7 +207,7 @@ export default class LakeScene extends PlaceBase {
     /* ── vegetation ── */
     const free = (x: number, z: number, m: number) => occupied.every(([a, b, d]) => Math.hypot(x - a, z - b) > d + m) && x > shoreX(z) + 5;
     const kinds = [0, 1, 2].map((k) => coniferGeometry(11 + k, tier === 0 ? 7 : 10, tier === 0 ? 8 : 12, 0.85 + k * 0.18));
-    const nT = [420, 1100, 2000][tier];
+    const nT = [320, 750, 1400][tier];
     const lists: Parameters<typeof instanced>[2][] = [[], [], []];
     const pts: { x: number; z: number }[] = [];
     for (let i = 0; i < nT * 3 && pts.length < nT; i++) {
@@ -225,8 +225,8 @@ export default class LakeScene extends PlaceBase {
       const z = (r() - 0.5) * 190 - 10, x = shoreX(z) + 7 + r() * 80;
       if (free(x, z, 2.5) && Math.hypot(x - ROOT.x, z - ROOT.y) > 15) broad.push({ x, z, y: h(x, z) - 0.2, s: 6.5 + r() * 6, ry: r() * 6.28, tint: 0.8 + r() * 0.45 });
     }
-    this.scene.add(instanced(broadleafGeometry(5), leaf, broad));
-    this.scene.add(this.grass([7000, 16000, 30000][tier], leaf, free));
+    this.scene.add(instanced(broadleafGeometry(5, tier === 0 ? 2 : 3), leaf, broad));
+    this.scene.add(this.grass([4500, 12000, 24000][tier], leaf, free));
 
     this.birds = this.buildBirds();
     this.rain = new Precipitation(this.atmo, { kind: 'rain', count: [2200, 3600, 5000][tier] });

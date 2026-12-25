@@ -14,6 +14,7 @@ import { mountTransit } from './components/transit';
 import { mountPlace } from './components/place';
 import { mountDialogue } from './components/dialogue';
 import { mountCards } from './components/cards';
+import { mountVoice } from './voice';
 
 /**
  * Mounts the DOM interface over the canvas. The UI talks to `game` only.
@@ -35,6 +36,7 @@ export function mountUI(game: GameController) {
   mountCards(ui);
   mountCompanion(ui);
   mountSystem(ui);
+  mountVoice(ui);
 
   /* lazily loaded overlays */
   let journalBusy = false;
@@ -47,6 +49,7 @@ export function mountUI(game: GameController) {
   };
   ui.openSettings = () => void import('./components/settings').then((m) => m.openSettings(ui));
   ui.takePhoto = () => void import('./components/photo').then((m) => m.takePhoto(ui));
+  game.openCamera = () => ui.takePhoto();
 
   /* keyboard (desktop) */
   window.addEventListener('keydown', (e) => {

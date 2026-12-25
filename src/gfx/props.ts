@@ -146,14 +146,14 @@ export function coniferGeometry(seed: number, tiers = 9, seg = 13, slim = 1): TH
 }
 
 /** Rounded broadleaf: clumps of displaced spheres. Height 1. */
-export function broadleafGeometry(seed: number): THREE.BufferGeometry {
+export function broadleafGeometry(seed: number, detail = 3): THREE.BufferGeometry {
   const r = rng(seed);
   const parts = [limb([0, 0, 0], [0.02, 0.42, 0], 0.03, 0.018, 0x3a2c20, 6), limb([0.02, 0.4, 0], [0.14, 0.62, 0.06], 0.016, 0.008, 0x3a2c20, 5), limb([0.02, 0.4, 0], [-0.12, 0.64, -0.05], 0.016, 0.008, 0x3a2c20, 5)];
   for (let i = 0; i < 15; i++) {
     const a = r() * 6.28, h = r();
     const rr = Math.sin(Math.PI * (0.15 + h * 0.8)) * 0.24;
     const s = 0.10 + r() * 0.075;
-    const g = new THREE.IcosahedronGeometry(s, 3);
+    const g = new THREE.IcosahedronGeometry(s, detail);
     const p = g.attributes.position as THREE.BufferAttribute;
     for (let k = 0; k < p.count; k++) {
       const q = 1 + (Math.sin(p.getX(k) * 130 + i) * Math.cos(p.getY(k) * 120) * Math.sin(p.getZ(k) * 125)) * 0.32;

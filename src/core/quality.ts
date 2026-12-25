@@ -61,6 +61,7 @@ export class Quality {
   }
 
   setMode(mode: Quality['mode']) {
+    if (this.locked) return;
     this.mode = mode;
     this.applyMode();
     this.onChange?.();

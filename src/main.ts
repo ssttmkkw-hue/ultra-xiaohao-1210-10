@@ -18,6 +18,9 @@ async function boot() {
   const q = new URLSearchParams(location.search);
   const qm = q.get('q');
   if (qm === 'low' || qm === 'medium' || qm === 'high') app.quality.setMode(qm);
+  // testing only: fixed render resolution, e.g. ?px=0.3
+  const px = Number(q.get('px'));
+  if (px > 0.1 && px <= 1) { app.quality.scale = px; app.quality.locked = true; app.quality.onChange?.(); }
 
   (window as any).__wr = { app, ready: false };
   app.start();

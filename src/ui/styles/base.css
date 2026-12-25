@@ -31,7 +31,7 @@
   -webkit-user-select: text; user-select: text;
 }
 :where(#ui) svg.ic { width: 22px; height: 22px; display: block; flex: none; }
-:where(#ui) :is(p, h1, h2, h3, ul, ol, dl, dd, figure) { margin: 0; padding: 0; font-weight: inherit; }
+:where(#ui) :is(p, h1, h2, h3, h4, ul, ol, dl, dd, figure) { margin: 0; padding: 0; font-weight: inherit; }
 :where(#ui) :is(ul, ol) { list-style: none; }
 #ui ::selection { background: rgba(241, 237, 228, 0.28); }
 

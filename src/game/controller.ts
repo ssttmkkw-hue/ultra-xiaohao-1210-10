@@ -580,6 +580,9 @@ export class GameController extends Emitter<ControllerEvents> implements Directo
     return this.app.post.capture();
   }
 
+  /** Raises the camera overlay (set by the UI). */
+  openCamera?: () => void;
+
   /** Persist a captured frame into the journal. */
   async savePhoto(canvas: HTMLCanvasElement, caption = ''): Promise<PhotoMeta> {
     const s = this.store.state;
@@ -602,7 +605,6 @@ export class GameController extends Emitter<ControllerEvents> implements Directo
     const where = inPlace ? (this.currentNode?.name ?? '') : context === 'flight' ? '飞机舷窗' : context === 'train' ? '列车车窗' : context === 'flyover' ? '飞越世界' : '地球';
     this.actions.addJournal({ kind: 'photo', title: caption || `在${where}拍了一张照片`, text: '', fictional: false, photo: photo.id });
     if (s.companion.id && inPlace) this.actions.addMemory(`在${where}拍了照片`, 'photo');
-    this.app.audioFacade.sfx('shutter');
     this.notify({ type: 'photo' });
     return photo;
   }
